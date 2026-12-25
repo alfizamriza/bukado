@@ -1,0 +1,124 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import { TemplateCard } from "@/components/catalog/TemplateCard";
+import { Reveal } from "@/components/motion/Reveal";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SiteHeader } from "@/components/SiteHeader";
+import { filterTemplates, getCatalog } from "@/lib/catalog";
+
+export const metadata: Metadata = {
+  title: "Katalog template",
+  description: "Pilih template undangan digital, kartu ucapan, dan hadiah digital. Coba demonya gratis tanpa login.",
+};
+
+export default function CatalogPage({ searchParams }: PageProps<"/katalog">) {
+  return (
+    <div className="flex min-h-screen flex-col bg-bg">
+      <SiteHeader />
+      <section className="bg-primary bg-dots px-4 pb-24 pt-12 text-center text-white">
+        <h1 className="title-shadow text-[clamp(2.4rem,6vw,4rem)] font-extrabold leading-none">Katalog template</h1>
+        <p className="mx-auto mt-3 max-w-xl text-[#E2D7FF]">Semua bisa dicoba gratis. Bayar hanya saat kamu mau memakainya.</p>
+      </section>
+      <main className="mx-auto -mt-16 w-full max-w-6xl flex-1 px-4 pb-20 sm:px-6">
+        <Suspense fallback={<CatalogSkeleton />}>
+          <CatalogResults searchParams={searchParams} />
+        </Suspense>
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}
+
+async function CatalogResults({ searchParams }: Pick<PageProps<"/katalog">, "searchParams">) {
+  const params = await searchParams;
+  const category = typeof params.kategori === "string" ? params.kategori : undefined;
+  const query = typeof params.q === "string" ? params.q.slice(0, 80) : "";
+  const { categories, templates } = await getCatalog();
+  const activeCategory = categories.find((c) => c.slug === category)?.slug;
+  const results = filterTemplates(templates, { category: activeCategory, query });
+
+  const href = (cat?: string) => {
+    const sp = new URLSearchParams();
+    if (cat) sp.set("kategori", cat);
+    if (query) sp.set("q", query);
+    const s = sp.toString();
+    return s ? `/katalog?${s}` : "/katalog";
+  };
+
+  return (
+    <>
+      <div className="card grid gap-4 p-4 sm:p-5">
+        <form action="/katalog" method="get" role="search" className="flex gap-2">
+          {activeCategory ? <input type="hidden" name="kategori" value={activeCategory} /> : null}
+          <label htmlFor="q" className="sr-only">
+            Cari template
+          </label>
+          <input id="q" name="q" type="search" defaultValue={query} placeholder="Cari: pernikahan, ulang tahun, rindu…" className="field" maxLength={80} />
+          <button type="submit" className="btn btn-primary shrink-0">
+            Cari
+          </button>
+        </form>
+        <nav aria-label="Filter kategori" className="flex flex-wrap gap-2">
+          <Chip href={href()} active={!activeCategory} label="Semua" count={templates.length} />
+          {categories.map((c) => (
+            <Chip key={c.id} href={href(c.slug)} active={activeCategory === c.slug} label={c.name} count={c.templateCount} />
+          ))}
+        </nav>
+      </div>
+
+      <p className="mt-8 text-sm text-muted" aria-live="polite">
+        {results.length} template{query ? ` untuk “${query}”` : ""}
+      </p>
+
+      {results.length ? (
+        <div className="mt-4 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+          {results.map((t, i) => (
+            <Reveal key={t.id} variant="up" delay={(i % 3) * 0.08}>
+              <TemplateCard template={t} />
+            </Reveal>
+          ))}
+        </div>
+      ) : (
+        <div className="card mt-4 grid justify-items-center gap-3 px-6 py-14 text-center">
+          <p className="text-4xl" aria-hidden="true">
+            🔍
+          </p>
+          <h2 className="text-2xl font-extrabold">Belum ada yang cocok</h2>
+          <p className="text-muted">Coba kata kunci lain atau lihat semua template.</p>
+          <Link href="/katalog" className="btn btn-sun">
+            Lihat semua
+          </Link>
+        </div>
+      )}
+    </>
+  );
+}
+
+function Chip({ href, active, label, count }: { href: string; active: boolean; label: string; count: number }) {
+  return (
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition ${
+        active ? "bg-primary text-white shadow-[0_4px_0_var(--brand-primary-900)]" : "bg-lavender/60 text-ink hover:bg-lavender"
+      }`}
+    >
+      {label}
+      <span className={`rounded-full px-2 text-xs ${active ? "bg-white/20" : "bg-white"}`}>{count}</span>
+    </Link>
+  );
+}
+
+function CatalogSkeleton() {
+  return (
+    <div aria-hidden="true">
+      <div className="card h-32 animate-pulse" />
+      <div className="mt-12 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="card aspect-[3/5] animate-pulse" />
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bukado — Pratinjau Opsi Branding</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;600&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #eee; color: #222; }
+  .wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px; padding: 24px; max-width: 1200px; margin: auto; }
+  .opt { border-radius: 24px; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,.08); background: var(--bg); color: var(--ink); font-family: var(--body); }
+  .opt header { padding: 16px 24px; display: flex; align-items: center; gap: 12px; }
+  .opt header b { font-family: var(--head); font-size: 26px; }
+  .tag { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; opacity: .7; margin-left: auto; }
+  .hero { padding: 24px; }
+  .hero h1 { font-family: var(--head); font-size: 40px; line-height: 1.05; margin: 0 0 8px; }
+  .hero p { margin: 0 0 20px; opacity: .85; }
+  .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn { border: 0; border-radius: 999px; padding: 12px 20px; font: 600 15px var(--body); cursor: pointer; }
+  .b1 { background: var(--primary); color: var(--onprimary); }
+  .b2 { background: transparent; color: var(--link); box-shadow: inset 0 0 0 2px var(--link); }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 24px 24px; }
+  .card { background: #fff; border-radius: 16px; padding: 14px; }
+  .thumb { height: 70px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), var(--primary)); margin-bottom: 8px; }
+  .card h3 { font-family: var(--head); margin: 0; font-size: 17px; }
+  .card small { color: var(--link); font-weight: 600; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--support); color: #fff; margin-top: 6px; }
+  .sw { display: flex; padding: 0 24px 24px; gap: 8px; flex-wrap: wrap; }
+  .sw div { flex: 1; min-width: 70px; height: 56px; border-radius: 12px; display: flex; align-items: flex-end; padding: 6px; font: 600 10px ui-monospace, monospace; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+  .fav { display: flex; gap: 16px; align-items: end; padding: 0 24px 24px; font-size: 12px; }
+  .A { --primary:#FF7A59; --onprimary:#2B1B3D; --link:#C4382A; --accent:#FFC94D; --support:#0F8A6E; --bg:#FFF8F0; --ink:#2B1B3D; --head:'Fredoka',sans-serif; --body:'Plus Jakarta Sans',sans-serif; }
+  .B { --primary:#6D3FD6; --onprimary:#FFFFFF; --link:#6D3FD6; --accent:#FF5FA2; --support:#B5296B; --bg:#FBF7FF; --ink:#1E1833; --head:'Bricolage Grotesque',sans-serif; --body:'DM Sans',sans-serif; }
+  .B .badge { background: var(--primary); }
+  .B .sun { background:#FFB547; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="logo" viewBox="0 0 64 64">
+    <!-- pita simpul -->
+    <path d="M32 18 C24 6 12 8 14 16 C15 20 24 20 32 18 Z" fill="var(--accent)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M32 18 C40 6 52 8 50 16 C49 20 40 20 32 18 Z" fill="var(--accent)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+    <!-- tutup -->
+    <rect x="8" y="18" width="48" height="12" rx="3" fill="var(--primary)" stroke="var(--ink)" stroke-width="3"/>
+    <!-- badan -->
+    <rect x="12" y="30" width="40" height="26" rx="3" fill="var(--primary)" stroke="var(--ink)" stroke-width="3"/>
+    <!-- pita tegak -->
+    <rect x="27" y="18" width="10" height="38" fill="var(--accent)" stroke="var(--ink)" stroke-width="3"/>
+  </symbol>
+</svg>
+
+<div class="wrap">
+  <section class="opt A">
+    <header><svg width="40" height="40"><use href="#logo"/></svg><b>Bukado</b><span class="tag">Opsi A · Pita Jeruk</span></header>
+    <div class="hero">
+      <h1>Scan, buka, senyum.</h1>
+      <p>Undangan, kartu ucapan, dan hadiah digital yang siap dibagikan lewat link &amp; QR.</p>
+      <div class="btns"><button class="btn b1">Lihat Katalog</button><button class="btn b2">Cara Kerja</button></div>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="thumb"></div><h3>Janji Senja</h3><small>mulai Rp 2.000/hari</small><br><span class="badge">Aktif · 12 hari lagi</span></div>
+      <div class="card"><div class="thumb"></div><h3>Kotak Rindu</h3><small>mulai Rp 1.500/hari</small><br><span class="badge">Aktif · 3 hari lagi</span></div>
+    </div>
+    <div class="sw">
+      <div style="background:#FF7A59">#FF7A59</div><div style="background:#C4382A;color:#fff">#C4382A</div><div style="background:#FFC94D">#FFC94D</div><div style="background:#0F8A6E;color:#fff">#0F8A6E</div><div style="background:#FFF8F0">#FFF8F0</div><div style="background:#2B1B3D;color:#fff">#2B1B3D</div>
+    </div>
+    <div class="fav"><svg width="16" height="16"><use href="#logo"/></svg><svg width="32" height="32"><use href="#logo"/></svg><svg width="64" height="64"><use href="#logo"/></svg><span>favicon 16 / 32 / 64 px · Fredoka + Plus Jakarta Sans</span></div>
+  </section>
+
+  <section class="opt B">
+    <header><svg width="40" height="40"><use href="#logo"/></svg><b>Bukado</b><span class="tag">Opsi B · Lavender Kado</span></header>
+    <div class="hero">
+      <h1>Scan, buka, senyum.</h1>
+      <p>Undangan, kartu ucapan, dan hadiah digital yang siap dibagikan lewat link &amp; QR.</p>
+      <div class="btns"><button class="btn b1">Lihat Katalog</button><button class="btn b2">Cara Kerja</button></div>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="thumb"></div><h3>Janji Senja</h3><small>mulai Rp 2.000/hari</small><br><span class="badge">Aktif · 12 hari lagi</span></div>
+      <div class="card"><div class="thumb"></div><h3>Kotak Rindu</h3><small>mulai Rp 1.500/hari</small><br><span class="badge">Aktif · 3 hari lagi</span></div>
+    </div>
+    <div class="sw">
+      <div style="background:#6D3FD6;color:#fff">#6D3FD6</div><div style="background:#FF5FA2">#FF5FA2</div><div class="sun">#FFB547</div><div style="background:#FBF7FF">#FBF7FF</div><div style="background:#1E1833;color:#fff">#1E1833</div>
+    </div>
+    <div class="fav"><svg width="16" height="16"><use href="#logo"/></svg><svg width="32" height="32"><use href="#logo"/></svg><svg width="64" height="64"><use href="#logo"/></svg><span>favicon 16 / 32 / 64 px · Bricolage Grotesque + DM Sans</span></div>
+  </section>
+</div>
+<p style="text-align:center;font-size:12px;opacity:.6;padding-bottom:24px">Harga di kartu hanya contoh tampilan. Logo masih sketsa; versi final dibuat di tahap 2.</p>
+</body>
+</html>

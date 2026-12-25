@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bukado — Mockup Beranda (Opsi B · Lavender Kado)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Palet Opsi B — Lavender Kado */
+    --primary: #6D3FD6;
+    --primary-600: #5A2FC0;
+    --primary-800: #3B2397;
+    --primary-900: #2A1873;
+    --accent: #FF5FA2;
+    --accent-600: #E8448A;
+    --sun: #FFB547;
+    --sun-600: #F29A1F;
+    --bg: #FBF7FF;
+    --ink: #1E1833;
+    --white: #FFFFFF;
+    --head: 'Bricolage Grotesque', system-ui, sans-serif;
+    --body: 'DM Sans', system-ui, sans-serif;
+    --ease-pop: cubic-bezier(.34, 1.56, .64, 1);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: var(--body); color: var(--ink); background: var(--primary); overflow-x: hidden; }
+  img, svg { display: block; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; cursor: pointer; border: 0; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  /* ---------- Tombol ---------- */
+  .btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 13px 24px; font: 700 15px var(--body); transition: transform .2s var(--ease-pop), box-shadow .2s; }
+  .btn:hover { transform: translateY(-3px); }
+  .btn:active { transform: translateY(1px); }
+  .btn-sun { background: var(--sun); color: var(--ink); box-shadow: 0 5px 0 var(--sun-600); }
+  .btn-pink { background: var(--accent); color: var(--ink); box-shadow: 0 5px 0 var(--accent-600); }
+  .btn-deep { background: var(--primary-800); color: var(--white); box-shadow: 0 5px 0 var(--primary-900), inset 0 0 0 2px rgba(255,255,255,.12); }
+  .btn-ghost { background: rgba(255,255,255,.14); color: var(--white); box-shadow: inset 0 0 0 2px rgba(255,255,255,.5); }
+  .count { display: inline-grid; place-items: center; min-width: 30px; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--ink); color: var(--sun); font: 700 12px var(--body); }
+
+  /* ---------- Navigasi ---------- */
+  .nav { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; gap: 24px; padding: 12px clamp(16px, 4vw, 40px); transition: background .3s, box-shadow .3s; }
+  .nav.scrolled { background: rgba(42, 24, 115, .88); backdrop-filter: blur(10px); box-shadow: 0 6px 24px rgba(0,0,0,.15); }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--white); font: 800 24px var(--head); letter-spacing: -.02em; }
+  .nav ul { display: flex; gap: 22px; list-style: none; margin: 0 auto 0 12px; padding: 0; color: rgba(255,255,255,.85); font-weight: 500; font-size: 14px; }
+  .nav ul a:hover { color: var(--sun); }
+  .nav .btn { padding: 9px 18px; font-size: 14px; }
+
+  /* ---------- HERO ---------- */
+  .hero { position: relative; min-height: 100vh; padding: 110px 16px 140px; overflow: hidden;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255,255,255,.12) 0 2px, transparent 3px) 0 0 / 34px 34px,
+      radial-gradient(1200px 600px at 50% 30%, #7E54E6, var(--primary)); }
+  .stage { position: relative; max-width: 1100px; margin: 0 auto; }
+  .device-wrap { position: relative; z-index: 3; width: min(860px, 100%); margin: 0 auto; transform-origin: 50% 100%; }
+  .device { position: relative; background: var(--ink); border-radius: 38px; padding: 20px; box-shadow: 0 0 0 6px #D9CCF5, 18px 22px 0 rgba(30, 24, 51, .35); }
+  .device::before { content: ""; position: absolute; top: 8px; left: 50%; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #3A3157; }
+  .screen { position: relative; overflow: hidden; border-radius: 22px; padding: 64px 32px 48px; text-align: center; color: var(--white);
+    background: linear-gradient(160deg, #3A2A86 0%, #2A1D63 70%); }
+  .screen::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,.08) 0 38%, transparent 38%); pointer-events: none; }
+  .tab-logo { position: absolute; top: -6px; left: 24px; display: flex; align-items: center; gap: 10px; padding: 16px 22px 14px; border-radius: 0 0 22px 22px; background: var(--accent); color: var(--ink); font: 800 22px var(--head); box-shadow: 0 6px 0 var(--accent-600); z-index: 2; }
+  .tab-cta { position: absolute; top: 20px; right: 22px; display: flex; z-index: 2; }
+  .tab-cta a { padding: 9px 18px; background: var(--sun); color: var(--ink); font: 800 13px var(--head); letter-spacing: .04em; text-transform: uppercase; }
+  .tab-cta a:first-child { border-radius: 10px 0 0 10px; clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%); padding-right: 24px; }
+  .tab-cta a:last-child { border-radius: 0 10px 10px 0; margin-left: -6px; clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%); padding-left: 24px; }
+  .kicker { margin: 18px 0 6px; color: #CDBBFF; font: 700 clamp(13px, 1.6vw, 17px) var(--head); letter-spacing: .02em; }
+  .kicker b { color: var(--sun); }
+  .title { margin: 0; font: 800 clamp(48px, 9vw, 112px)/.92 var(--head); letter-spacing: -.045em; text-shadow: 0 6px 0 #1A1240; }
+  .title .w { display: inline-block; }
+  .title .pink { color: var(--accent); }
+  .title .bang { color: var(--sun); display: inline-block; transform-origin: 50% 90%; }
+  .subtitle { display: inline-block; margin-top: 18px; padding: 6px 18px; border-radius: 999px; background: rgba(255,255,255,.1); font: 700 clamp(14px, 2vw, 20px) var(--head); }
+  .neck { width: 170px; height: 70px; margin: 0 auto; background: linear-gradient(#D9CCF5, #C3B1F0); clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%); }
+  .foot { width: 280px; margin: -4px auto 0; padding: 14px 0; border-radius: 0 0 40px 40px; background: #E9E0FC; text-align: center; box-shadow: 0 10px 0 rgba(30,24,51,.2); }
+  .foot a { display: inline-block; padding: 8px 16px; border-radius: 999px; box-shadow: inset 0 0 0 2px var(--primary); color: var(--primary); font: 700 13px var(--body); }
+
+  /* properti hero */
+  .prop { position: absolute; z-index: 2; will-change: transform; }
+  .prop-gift { left: -170px; top: 230px; width: 380px; }
+  .prop-phone { right: -110px; top: 340px; width: 220px; }
+  .prop-ribbon { right: 40px; top: 190px; width: 260px; z-index: 1; }
+  .prop-env { left: 40px; top: 40px; width: 140px; }
+  .float { position: absolute; z-index: 1; }
+  #lid { transform-box: fill-box; transform-origin: 0% 100%; }
+
+  /* ---------- Gelombang ---------- */
+  .wave { display: block; width: 100%; height: 40px; }
+
+  /* ---------- LANGKAH (kartu) ---------- */
+  .steps { position: relative; padding: 40px 16px 120px; background: var(--primary); text-align: center; }
+  .h2 { margin: 0 0 8px; color: var(--white); font: 800 clamp(32px, 5vw, 56px)/1.02 var(--head); letter-spacing: -.035em; text-shadow: 0 5px 0 var(--primary-900); }
+  .h2 em { font-style: normal; color: var(--sun); position: relative; }
+  .h2 em::before { content: "\\ | /"; position: absolute; left: 50%; top: -.75em; transform: translateX(-50%); font-size: .42em; letter-spacing: .15em; color: var(--white); }
+  .lead { margin: 0 auto 48px; max-width: 620px; color: #E2D7FF; font-size: 17px; }
+  .tray { position: relative; max-width: 1080px; margin: 0 auto; padding: 0 12px 28px; border-radius: 28px; outline: 2px dashed rgba(255,255,255,.28); outline-offset: 10px; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; perspective: 1200px; }
+  .card { position: relative; margin: 0 -2px; padding: 28px 18px 22px; background: var(--white); border-radius: 22px; box-shadow: 0 14px 0 #E2D7FF, 0 24px 30px rgba(20, 10, 60, .25); transform-origin: 50% 100%; }
+  .card:nth-child(1) { --rot: -4deg; } .card:nth-child(2) { --rot: 2deg; } .card:nth-child(3) { --rot: -3deg; }
+  .card:nth-child(4) { --rot: 4deg; background: #FFF4DC; box-shadow: 0 14px 0 #F6DFAE, 0 24px 30px rgba(20, 10, 60, .25); }
+  .card { transform: rotate(var(--rot)); }
+  .card .over { font: 700 11px var(--body); letter-spacing: .3em; color: var(--accent-600); }
+  .card h3 { margin: 4px 0 12px; font: 800 30px/1 var(--head); color: var(--primary); letter-spacing: -.03em; }
+  .card:nth-child(4) h3 { color: var(--sun-600); }
+  .ribbon-tag { display: inline-block; position: relative; padding: 5px 22px; background: var(--accent); color: var(--ink); font: 800 14px var(--head); border-radius: 6px; }
+  .ribbon-tag::before, .ribbon-tag::after { content: ""; position: absolute; top: 50%; width: 60px; height: 2px; background: var(--accent); }
+  .ribbon-tag::before { right: 100%; } .ribbon-tag::after { left: 100%; }
+  .card-art { margin: 18px auto 12px; width: 100%; max-width: 190px; aspect-ratio: 1; }
+  .card p { margin: 0; font-size: 13px; color: #5C5478; }
+  .card-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 46px; }
+  .card-actions > div { display: grid; justify-items: center; gap: 12px; }
+  .card-actions small { color: #E2D7FF; font-size: 12px; display: flex; align-items: center; gap: 8px; }
+  .card-actions .btn { width: 100%; max-width: 190px; justify-content: center; }
+
+  /* ---------- KATEGORI (lingkaran, bagian gelap) ---------- */
+  .moments { position: relative; padding: 70px 16px 110px; text-align: center; color: var(--white); background-color: var(--primary-800); overflow: hidden; }
+  .moments .pattern { position: absolute; inset: 0; opacity: .1; pointer-events: none; }
+  .moments .h2 { text-shadow: 0 5px 0 var(--primary-900); }
+  .moments .lead { color: #CDBBFF; }
+  .moments .lead b { color: var(--sun); font-weight: 700; }
+  .circles { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; max-width: 1020px; margin: 0 auto; }
+  .circle-item { display: grid; justify-items: center; }
+  .circle { position: relative; display: grid; justify-items: center; align-content: start; gap: 6px; width: min(290px, 80vw); aspect-ratio: 1; padding-top: 30px; border-radius: 50%; color: var(--ink);
+    background: radial-gradient(circle at 50% -6%, var(--bg) 0 50%, var(--accent) 50.3%); }
+  .circle::after { content: ""; position: absolute; inset: 12px; border-radius: 50%; border: 2px dotted rgba(255,255,255,.75); clip-path: inset(46% 0 0 0); pointer-events: none; }
+  .circle .time { display: flex; align-items: center; gap: 6px; font: 800 26px var(--head); color: var(--accent-600); letter-spacing: -.02em; }
+  .circle .meta { font-size: 12px; color: #6C6487; margin-bottom: 8px; max-width: 70%; }
+  .circle .ic { width: 84px; height: 84px; border-radius: 18px; background: var(--white); box-shadow: 0 0 0 4px var(--sun), 0 6px 0 4px var(--sun-600); display: grid; place-items: center; }
+  .circle .btn { margin-top: 18px; background: rgba(30, 24, 51, .22); color: var(--white); box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
+  .circle .btn .count { background: var(--sun); color: var(--ink); }
+  .circle-art { width: 220px; margin-top: -60px; position: relative; z-index: 2; }
+
+  /* ---------- PAKET ---------- */
+  .pricing { padding: 90px 16px 100px; background: var(--bg); text-align: center; }
+  .pricing .h2 { color: var(--ink); text-shadow: 0 5px 0 #E2D7FF; }
+  .pricing .lead { color: #5C5478; }
+  .tickets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; max-width: 1040px; margin: 0 auto; }
+  .ticket { position: relative; padding: 26px 18px 22px; border-radius: 20px; background: var(--white); box-shadow: 0 8px 0 #E2D7FF; text-align: left;
+    -webkit-mask: radial-gradient(circle 12px at 0 62%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 12px at 100% 62%, #0000 98%, #000) right / 51% 100% no-repeat;
+            mask: radial-gradient(circle 12px at 0 62%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 12px at 100% 62%, #0000 98%, #000) right / 51% 100% no-repeat; }
+  .ticket .dur { font: 800 34px/1 var(--head); color: var(--primary); letter-spacing: -.03em; }
+  .ticket .old { margin-top: 14px; color: #9A93B3; text-decoration: line-through; font-size: 13px; }
+  .ticket .price { font: 800 24px var(--head); }
+  .ticket .price small { font: 500 13px var(--body); color: #6C6487; }
+  .ticket hr { border: 0; border-top: 2px dashed #E2D7FF; margin: 18px 0 14px; }
+  .ticket ul { margin: 0; padding: 0 0 0 18px; font-size: 13px; color: #5C5478; line-height: 1.7; }
+  .ticket .disc { position: absolute; top: 16px; right: 16px; padding: 4px 10px; border-radius: 999px; background: var(--accent); font: 800 12px var(--head); }
+  .ticket.best { background: var(--primary); color: var(--white); box-shadow: 0 8px 0 var(--primary-900); }
+  .ticket.best .dur { color: var(--sun); } .ticket.best ul, .ticket.best .price small { color: #E2D7FF; } .ticket.best hr { border-color: rgba(255,255,255,.25); } .ticket.best .old { color: #B9A6F0; }
+  .ticket.forever { background: #FFF4DC; box-shadow: 0 8px 0 #F6DFAE; }
+  .ticket.forever .dur { color: var(--sun-600); }
+  .rules { max-width: 1040px; margin: 34px auto 0; display: flex; gap: 18px; align-items: center; padding: 20px 24px; border-radius: 20px; background: var(--white); box-shadow: inset 0 0 0 2px #E2D7FF; text-align: left; font-size: 14px; color: #4A4266; }
+  .rules b { color: var(--ink); }
+  .note { margin-top: 14px; font-size: 12px; color: #9A93B3; }
+
+  /* ---------- QR ---------- */
+  .qr { padding: 90px 16px 110px; background: var(--accent); text-align: center; position: relative; overflow: hidden; }
+  .qr .h2 { color: var(--ink); text-shadow: 0 5px 0 var(--accent-600); }
+  .qr .h2 em { color: var(--white); } .qr .h2 em::before { color: var(--ink); }
+  .qr .lead { color: #3A1530; }
+  .qr-row { display: flex; justify-content: center; gap: 22px; flex-wrap: wrap; max-width: 1100px; margin: 0 auto; }
+  .qr-item { display: grid; justify-items: center; gap: 10px; font: 800 16px var(--head); }
+  .qr-item svg { width: 170px; height: 170px; filter: drop-shadow(0 8px 0 rgba(30,24,51,.25)); transition: transform .3s var(--ease-pop); }
+  .qr-item:hover svg { transform: translateY(-8px) rotate(-3deg); }
+
+  /* ---------- CTA & Footer ---------- */
+  .final { padding: 100px 16px; background: var(--primary); text-align: center; color: var(--white); }
+  .final .btns { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 28px; }
+  footer { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; justify-content: space-between; padding: 26px clamp(16px, 4vw, 40px); background: var(--ink); color: #A9A1C6; font-size: 13px; }
+  footer .brand { font-size: 20px; }
+  footer nav { display: flex; gap: 18px; }
+
+  /* ---------- Animasi scroll ---------- */
+  .js [data-reveal] { opacity: 0; transition: opacity .7s ease, transform .8s var(--ease-pop); transition-delay: var(--d, 0s); }
+  .js [data-reveal="up"] { transform: translateY(60px); }
+  .js [data-reveal="pop"] { transform: scale(.6); }
+  .js [data-reveal="drop"] { transform: translateY(-80px) rotate(-8deg); }
+  .js [data-reveal="card"] { transform: translateY(140px) rotate(calc(var(--rot) * -3)) scale(.9); }
+  .js [data-reveal="left"] { transform: translateX(-80px); }
+  .js [data-reveal="right"] { transform: translateX(80px); }
+  .js [data-reveal].in { opacity: 1; transform: none; }
+  .js .card[data-reveal].in { transform: rotate(var(--rot)); }
+  .js .card[data-reveal].in:hover { transform: rotate(0) translateY(-10px); transition-delay: 0s; }
+  .title .w { animation: word-in .9s var(--ease-pop) backwards; animation-delay: calc(.25s + var(--i) * .12s); }
+  .title .bang { animation: word-in .9s var(--ease-pop) backwards .75s, wobble 2.6s ease-in-out 1.8s infinite; }
+  @keyframes word-in { from { opacity: 0; transform: translateY(40px) scale(.7); } }
+  @keyframes wobble { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(12deg); } 86% { transform: rotate(-8deg); } 93% { transform: rotate(4deg); } }
+  @keyframes bob { 50% { transform: translateY(-14px) rotate(6deg); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .bob { animation: bob 4s ease-in-out infinite; }
+  .bob.slow { animation-duration: 6s; }
+  .scan-line { animation: scan 2.4s ease-in-out infinite; }
+  @keyframes scan { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(86px); } }
+  .progress { position: fixed; top: 0; left: 0; height: 4px; width: 100%; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, var(--sun), var(--accent)); z-index: 60; }
+
+  /* ---------- Animasi pembuka (kado terbuka) ---------- */
+  .intro { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--primary); transition: opacity .5s ease, visibility .5s; }
+  .intro.done { opacity: 0; visibility: hidden; }
+  .intro svg { width: 200px; overflow: visible; }
+  .intro .lid { transform-box: fill-box; transform-origin: 50% 100%; animation: lid-open .7s var(--ease-pop) .35s forwards; }
+  .intro .box { transform-box: fill-box; transform-origin: 50% 100%; animation: squash .35s ease-out; }
+  .intro .burst circle, .intro .burst rect { transform-box: fill-box; transform-origin: center; opacity: 0; animation: burst .9s ease-out .6s forwards; }
+  .intro p { position: absolute; bottom: 22%; left: 0; right: 0; text-align: center; color: var(--white); font: 800 22px var(--head); opacity: 0; animation: fade .5s ease .8s forwards; }
+  .intro .skip { position: absolute; top: 18px; right: 18px; }
+  @keyframes lid-open { to { transform: translateY(-70px) rotate(-22deg); } }
+  @keyframes squash { 0% { transform: scale(1, .8); } 100% { transform: scale(1); } }
+  @keyframes burst { 0% { opacity: 1; transform: translate(0, 0) scale(.4); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1); } }
+  @keyframes fade { to { opacity: 1; } }
+
+  /* ---------- Responsif ---------- */
+  @media (max-width: 900px) {
+    .nav ul { display: none; }
+    .nav .brand { margin-right: auto; }
+    .hero { padding-bottom: 230px; }
+    .prop-gift { left: -90px; top: auto; bottom: -230px; width: 250px; }
+    .prop-phone { right: -30px; top: auto; bottom: -250px; width: 140px; }
+    .prop-ribbon, .prop-env { display: none; }
+    .cards, .card-actions { grid-template-columns: repeat(2, 1fr); row-gap: 34px; }
+    .card { margin: 0 6px; }
+    .circles { grid-template-columns: 1fr; gap: 60px; }
+    .tickets { grid-template-columns: repeat(2, 1fr); }
+    .tab-logo { font-size: 18px; padding: 12px 16px 10px; }
+    .tab-cta { display: none; }
+    .screen { padding-top: 84px; }
+  }
+  @media (max-width: 560px) {
+    .cards, .card-actions, .tickets { grid-template-columns: 1fr; }
+    .card-actions { display: none; }
+    .rules { flex-direction: column; }
+    .device { padding: 12px; border-radius: 28px; }
+    .neck { width: 110px; height: 44px; } .foot { width: 170px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    .js [data-reveal] { opacity: 1; transform: none; }
+    .js .card[data-reveal] { transform: rotate(var(--rot)); }
+    .intro { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Simbol bersama -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="logo" viewBox="0 0 64 64">
+      <path d="M32 18 C24 6 12 8 14 16 C15 20 24 20 32 18 Z" fill="#FF5FA2" stroke="#1E1833" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M32 18 C40 6 52 8 50 16 C49 20 40 20 32 18 Z" fill="#FF5FA2" stroke="#1E1833" stroke-width="3.5" stroke-linejoin="round"/>
+      <rect x="8" y="18" width="48" height="12" rx="3" fill="#FFB547" stroke="#1E1833" stroke-width="3.5"/>
+      <rect x="12" y="30" width="40" height="26" rx="3" fill="#FFB547" stroke="#1E1833" stroke-width="3.5"/>
+      <rect x="27" y="18" width="10" height="38" fill="#FF5FA2" stroke="#1E1833" stroke-width="3.5"/>
+    </symbol>
+    <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z"/></symbol>
+  </defs>
+</svg>
+
+<!-- Animasi pembuka: kado terbuka (sekali per sesi, bisa dilewati, nonaktif saat prefers-reduced-motion) -->
+<div class="intro" id="intro" role="dialog" aria-label="Animasi pembuka Bukado">
+  <svg viewBox="0 0 200 200" aria-hidden="true">
+    <g class="burst">
+      <circle cx="100" cy="90" r="7" fill="#FFB547" style="--x:-90px;--y:-80px"/>
+      <circle cx="100" cy="90" r="5" fill="#FF5FA2" style="--x:80px;--y:-100px"/>
+      <rect x="96" y="86" width="9" height="9" fill="#fff" style="--x:110px;--y:-20px"/>
+      <rect x="96" y="86" width="8" height="8" fill="#FFB547" style="--x:-110px;--y:-10px"/>
+      <circle cx="100" cy="90" r="6" fill="#fff" style="--x:0px;--y:-130px"/>
+      <circle cx="100" cy="90" r="4" fill="#FF5FA2" style="--x:-50px;--y:-120px"/>
+      <rect x="96" y="86" width="7" height="7" fill="#FF5FA2" style="--x:60px;--y:-60px"/>
+    </g>
+    <g class="box">
+      <rect x="40" y="100" width="120" height="80" rx="8" fill="#FFB547" stroke="#1E1833" stroke-width="6"/>
+      <rect x="88" y="100" width="24" height="80" fill="#FF5FA2" stroke="#1E1833" stroke-width="6"/>
+    </g>
+    <g class="lid">
+      <path d="M100 74 C82 46 54 50 60 66 C63 74 82 76 100 74 Z" fill="#FF5FA2" stroke="#1E1833" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M100 74 C118 46 146 50 140 66 C137 74 118 76 100 74 Z" fill="#FF5FA2" stroke="#1E1833" stroke-width="6" stroke-linejoin="round"/>
+      <rect x="30" y="74" width="140" height="30" rx="8" fill="#FFB547" stroke="#1E1833" stroke-width="6"/>
+      <rect x="88" y="74" width="24" height="30" fill="#FF5FA2" stroke="#1E1833" stroke-width="6"/>
+    </g>
+  </svg>
+  <p>Ada kado untukmu!</p>
+  <button class="btn btn-ghost skip" id="skip">Lewati</button>
+</div>
+
+<div class="progress" id="progress"></div>
+
+<nav class="nav" id="nav">
+  <a href="#" class="brand"><svg width="34" height="34"><use href="#logo"/></svg>Bukado</a>
+  <ul>
+    <li><a href="#langkah">Cara kerja</a></li>
+    <li><a href="#momen">Katalog</a></li>
+    <li><a href="#paket">Harga</a></li>
+    <li><a href="#qr">QR</a></li>
+  </ul>
+  <a href="#" class="btn btn-ghost">Masuk</a>
+  <a href="#momen" class="btn btn-sun">Mulai</a>
+</nav>
+
+<main>
+  <!-- ================= HERO ================= -->
+  <section class="hero" id="hero">
+    <div class="stage">
+
+      <!-- amplop melayang kiri atas -->
+      <svg class="prop prop-env bob slow" data-parallax="-0.25" viewBox="0 0 140 100" aria-hidden="true">
+        <rect x="6" y="10" width="128" height="84" rx="10" fill="#FBF7FF" stroke="#1E1833" stroke-width="4"/>
+        <path d="M8 16 L70 60 L132 16" fill="none" stroke="#1E1833" stroke-width="4" stroke-linejoin="round"/>
+        <use href="#heart" x="58" y="50" width="24" height="24" fill="#FF5FA2"/>
+      </svg>
+
+      <!-- kado besar kiri (tutup terbuka saat scroll) -->
+      <svg class="prop prop-gift" id="giftProp" data-parallax="0.18" viewBox="0 0 380 360" aria-hidden="true">
+        <g transform="rotate(-14 190 200)">
+          <ellipse cx="190" cy="330" rx="150" ry="18" fill="#1E1833" opacity=".18"/>
+          <rect x="60" y="160" width="260" height="170" rx="14" fill="#FBF7FF" stroke="#1E1833" stroke-width="7"/>
+          <rect x="60" y="160" width="260" height="34" fill="#E2D7FF"/>
+          <rect x="60" y="160" width="260" height="170" rx="14" fill="none" stroke="#1E1833" stroke-width="7"/>
+          <rect x="166" y="160" width="48" height="170" fill="#FF5FA2" stroke="#1E1833" stroke-width="7"/>
+          <g fill="#FFB547"><use href="#star" x="90" y="220" width="26" height="26"/><use href="#star" x="256" y="262" width="22" height="22"/><use href="#heart" x="252" y="206" width="24" height="24" fill="#6D3FD6"/><use href="#heart" x="96" y="276" width="20" height="20" fill="#6D3FD6"/></g>
+          <g id="lid">
+            <path d="M190 112 C150 50 92 60 104 96 C110 112 152 116 190 112 Z" fill="#FF5FA2" stroke="#1E1833" stroke-width="7" stroke-linejoin="round"/>
+            <path d="M190 112 C230 50 288 60 276 96 C270 112 228 116 190 112 Z" fill="#FF5FA2" stroke="#1E1833" stroke-width="7" stroke-linejoin="round"/>
+            <rect x="44" y="110" width="292" height="54" rx="12" fill="#FBF7FF" stroke="#1E1833" stroke-width="7"/>
+            <rect x="166" y="110" width="48" height="54" fill="#FF5FA2" stroke="#1E1833" stroke-width="7"/>
+          </g>
+          <!-- hati keluar dari kado -->
+          <g id="giftHearts" opacity="0">
+            <use href="#heart" x="120" y="60" width="34" height="34" fill="#FF5FA2"/>
+            <use href="#heart" x="220" y="30" width="44" height="44" fill="#FFB547"/>
+            <use href="#spark" x="176" y="70" width="26" height="26" fill="#fff"/>
+          </g>
+        </g>
+      </svg>
+
+      <!-- pita melengkung (seperti kabel) menuju HP -->
+      <svg class="prop prop-ribbon" data-parallax="0.08" viewBox="0 0 260 300" aria-hidden="true">
+        <path id="ribbonPath" d="M10 20 C120 0 230 40 200 110 C170 180 60 140 90 210 C110 260 200 250 220 290" fill="none" stroke="#FBF7FF" stroke-width="9" stroke-linecap="round"/>
+      </svg>
+
+      <!-- HP memindai QR, kanan -->
+      <svg class="prop prop-phone" data-parallax="0.32" viewBox="0 0 220 380" aria-hidden="true">
+        <g transform="rotate(12 110 190)">
+          <rect x="20" y="10" width="180" height="350" rx="34" fill="#1E1833"/>
+          <rect x="32" y="40" width="156" height="300" rx="20" fill="#FBF7FF"/>
+          <rect x="88" y="20" width="44" height="8" rx="4" fill="#3A3157"/>
+          <g transform="translate(55 90)">
+            <rect width="110" height="110" rx="10" fill="#fff" stroke="#6D3FD6" stroke-width="4"/>
+            <g id="phoneQr"></g>
+            <rect class="scan-line" x="-6" y="6" width="122" height="4" rx="2" fill="#FF5FA2"/>
+          </g>
+          <text x="110" y="240" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="20" fill="#1E1833">Scan aku!</text>
+          <rect x="60" y="262" width="100" height="32" rx="16" fill="#6D3FD6"/>
+          <text x="110" y="283" text-anchor="middle" font-family="DM Sans, sans-serif" font-weight="700" font-size="13" fill="#fff">Buka kado</text>
+        </g>
+      </svg>
+
+      <!-- hiasan melayang -->
+      <svg class="float bob" style="left:22%;top:-30px;width:28px" data-parallax="-0.4" viewBox="0 0 24 24" fill="#FFB547" aria-hidden="true"><use href="#star"/></svg>
+      <svg class="float bob slow" style="right:20%;top:40px;width:22px" data-parallax="-0.3" viewBox="0 0 24 24" fill="#FF5FA2" aria-hidden="true"><use href="#heart"/></svg>
+      <svg class="float bob" style="right:6%;top:-10px;width:26px" data-parallax="-0.5" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><use href="#spark"/></svg>
+
+      <!-- tablet utama -->
+      <div class="device-wrap" id="device">
+        <div class="device">
+          <div class="screen">
+            <div class="tab-logo"><svg width="34" height="34"><use href="#logo"/></svg>Bukado</div>
+            <div class="tab-cta"><a href="#">Masuk</a><a href="#momen">Mulai</a></div>
+            <p class="kicker">Undangan, kartu ucapan &amp; hadiah digital — cukup kirim <b>link + QR</b></p>
+            <h1 class="title">
+              <span class="w" style="--i:0">Scan,</span>
+              <span class="w pink" style="--i:1">buka,</span><br>
+              <span class="w" style="--i:2">senyum</span><span class="bang">!</span>
+            </h1>
+            <span class="subtitle">{ siap dalam 5 menit }</span>
+          </div>
+        </div>
+        <div class="neck"></div>
+        <div class="foot"><a href="#langkah">Cara kerja &amp; aturan masa aktif ›</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LANGKAH ================= -->
+  <section class="steps" id="langkah">
+    <h2 class="h2" data-reveal="up">Bikin kado digital cuma <em>3</em> langkah!</h2>
+    <p class="lead" data-reveal="up" style="--d:.1s">Tanpa coding, tanpa ribet. Edit dari HP, lihat hasilnya langsung, lalu bagikan.</p>
+
+    <div class="tray">
+      <div class="cards">
+        <article class="card" data-reveal="card" style="--d:0s">
+          <div class="over">LANGKAH</div>
+          <h3>Pilih 🎁</h3>
+          <span class="ribbon-tag">01</span>
+          <svg class="card-art" viewBox="0 0 190 190" aria-hidden="true">
+            <rect x="14" y="14" width="74" height="96" rx="12" fill="#E2D7FF" stroke="#1E1833" stroke-width="4"/>
+            <rect x="102" y="14" width="74" height="70" rx="12" fill="#FFD6E8" stroke="#1E1833" stroke-width="4"/>
+            <rect x="14" y="122" width="74" height="54" rx="12" fill="#FFE7BF" stroke="#1E1833" stroke-width="4"/>
+            <rect x="102" y="96" width="74" height="80" rx="12" fill="#6D3FD6" stroke="#1E1833" stroke-width="4"/>
+            <use href="#heart" x="38" y="44" width="26" height="26" fill="#FF5FA2"/>
+            <use href="#star" x="126" y="34" width="26" height="26" fill="#FFB547"/>
+            <use href="#logo" x="118" y="114" width="42" height="42"/>
+            <circle cx="150" cy="150" r="24" fill="#FFB547" stroke="#1E1833" stroke-width="4"/>
+            <path d="M140 150l7 7 13-14" fill="none" stroke="#1E1833" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <p>Undangan, ucapan, atau hadiah. Coba demonya dulu, gratis.</p>
+        </article>
+
+        <article class="card" data-reveal="card" style="--d:.12s">
+          <div class="over">LANGKAH</div>
+          <h3>Edit ✏️</h3>
+          <span class="ribbon-tag">02</span>
+          <svg class="card-art" viewBox="0 0 190 190" aria-hidden="true">
+            <rect x="46" y="8" width="98" height="174" rx="18" fill="#1E1833"/>
+            <rect x="54" y="24" width="82" height="142" rx="10" fill="#FBF7FF"/>
+            <rect x="62" y="34" width="66" height="44" rx="8" fill="#FFD6E8"/>
+            <use href="#heart" x="83" y="44" width="24" height="24" fill="#FF5FA2"/>
+            <rect x="62" y="86" width="50" height="8" rx="4" fill="#6D3FD6"/>
+            <rect x="62" y="100" width="66" height="6" rx="3" fill="#E2D7FF"/>
+            <rect x="62" y="112" width="58" height="6" rx="3" fill="#E2D7FF"/>
+            <circle cx="70" cy="140" r="8" fill="#6D3FD6"/><circle cx="92" cy="140" r="8" fill="#FF5FA2"/><circle cx="114" cy="140" r="8" fill="#FFB547"/>
+            <g transform="rotate(35 150 120)"><rect x="140" y="70" width="18" height="90" rx="4" fill="#FFB547" stroke="#1E1833" stroke-width="4"/><path d="M140 160 l9 18 9-18z" fill="#FBF7FF" stroke="#1E1833" stroke-width="4" stroke-linejoin="round"/></g>
+          </svg>
+          <p>Ganti teks, foto, warna, font &amp; musik. Draft tersimpan otomatis.</p>
+        </article>
+
+        <article class="card" data-reveal="card" style="--d:.24s">
+          <div class="over">LANGKAH</div>
+          <h3>Bagikan 🔗</h3>
+          <span class="ribbon-tag">03</span>
+          <svg class="card-art" viewBox="0 0 190 190" aria-hidden="true">
+            <path d="M95 14 C 130 14 164 40 164 86 C164 132 95 176 95 176 C95 176 26 132 26 86 C26 40 60 14 95 14z" fill="#FF5FA2" stroke="#1E1833" stroke-width="4"/>
+            <rect x="55" y="48" width="80" height="80" rx="8" fill="#fff" stroke="#1E1833" stroke-width="3"/>
+            <g id="cardQr" transform="translate(61 54)"></g>
+          </svg>
+          <p>Dapat link <b>bukado/nama-kamu</b> + QR cantik siap cetak.</p>
+        </article>
+
+        <article class="card" data-reveal="card" style="--d:.36s">
+          <div class="over">BONUS</div>
+          <h3>Selamanya ♾️</h3>
+          <span class="ribbon-tag" style="background:#FFB547">∞</span>
+          <svg class="card-art" viewBox="0 0 190 190" aria-hidden="true">
+            <circle cx="95" cy="95" r="76" fill="#FFB547" stroke="#1E1833" stroke-width="4"/>
+            <circle cx="95" cy="95" r="58" fill="none" stroke="#FBF7FF" stroke-width="4" stroke-dasharray="6 8"/>
+            <path d="M60 95c0-14 10-22 20-22 18 0 22 44 40 44 10 0 20-8 20-22s-10-22-20-22c-18 0-22 44-40 44-10 0-20-8-20-22z" fill="none" stroke="#1E1833" stroke-width="9" stroke-linecap="round"/>
+          </svg>
+          <p>Kenangan tanpa tanggal kedaluwarsa. Link &amp; QR tetap sama.</p>
+        </article>
+      </div>
+
+      <div class="card-actions">
+        <div data-reveal="up" style="--d:.1s"><small>Template tersedia <span class="count" data-count="3">0</span></small><a class="btn btn-deep" href="#momen">Lihat katalog</a></div>
+        <div data-reveal="up" style="--d:.2s"><small>Bagian bisa diatur <span class="count" data-count="8">0</span></small><a class="btn btn-deep" href="#">Coba editor</a></div>
+        <div data-reveal="up" style="--d:.3s"><small>Bentuk QR <span class="count" data-count="5">0</span></small><a class="btn btn-deep" href="#qr">Desain QR</a></div>
+        <div data-reveal="up" style="--d:.4s"><small>Masa aktif hari <span class="count">∞</span></small><a class="btn btn-sun" href="#paket">Lihat harga</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MOMEN (bagian gelap berpola) ================= -->
+  <svg class="wave" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true" style="background:var(--primary)">
+    <path d="M0 40 V20 Q 15 0 30 20 T 60 20 T 90 20 T 120 20 T 150 20 T 180 20 T 210 20 T 240 20 T 270 20 T 300 20 T 330 20 T 360 20 T 390 20 T 420 20 T 450 20 T 480 20 T 510 20 T 540 20 T 570 20 T 600 20 T 630 20 T 660 20 T 690 20 T 720 20 T 750 20 T 780 20 T 810 20 T 840 20 T 870 20 T 900 20 T 930 20 T 960 20 T 990 20 T 1020 20 T 1050 20 T 1080 20 T 1110 20 T 1140 20 T 1170 20 T 1200 20 V40z" fill="#3B2397"/>
+  </svg>
+  <section class="moments" id="momen">
+    <svg class="pattern" width="100%" height="100%" aria-hidden="true">
+      <defs>
+        <pattern id="doodle" width="120" height="120" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
+          <use href="#heart" x="10" y="12" width="22" height="22" fill="#fff"/>
+          <use href="#star" x="70" y="20" width="18" height="18" fill="#fff"/>
+          <use href="#spark" x="40" y="70" width="16" height="16" fill="#fff"/>
+          <rect x="84" y="74" width="22" height="18" rx="3" fill="none" stroke="#fff" stroke-width="3"/>
+          <path d="M84 80h22M95 74v18" stroke="#fff" stroke-width="3"/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#doodle)"/>
+    </svg>
+
+    <h2 class="h2" data-reveal="up">Ada template untuk <em>tiap</em> momen!</h2>
+    <p class="lead" data-reveal="up" style="--d:.1s">Semua template bisa dicoba tanpa login. <b>Bayar hanya saat mau dipakai.</b></p>
+
+    <div class="circles">
+      <div class="circle-item" data-reveal="pop" style="--d:0s">
+        <div class="circle">
+          <div class="time">💍 Undangan</div>
+          <div class="meta">Pernikahan · lamaran · syukuran</div>
+          <div class="ic">
+            <svg width="58" height="58" viewBox="0 0 60 60"><circle cx="24" cy="36" r="14" fill="none" stroke="#FFB547" stroke-width="6"/><circle cx="38" cy="36" r="14" fill="none" stroke="#6D3FD6" stroke-width="6"/><path d="M38 10l5 6-5 6-5-6z" fill="#FF5FA2"/></svg>
+          </div>
+          <a class="btn" href="#">Lihat demo <span class="count">1</span></a>
+        </div>
+        <svg class="circle-art" viewBox="0 0 220 120" aria-hidden="true">
+          <ellipse cx="110" cy="108" rx="96" ry="10" fill="#1E1833" opacity=".25"/>
+          <rect x="40" y="58" width="140" height="48" rx="8" fill="#FBF7FF" stroke="#1E1833" stroke-width="4"/>
+          <rect x="62" y="22" width="96" height="38" rx="8" fill="#FFD6E8" stroke="#1E1833" stroke-width="4"/>
+          <path d="M40 76 q 17 12 35 0 t 35 0 t 35 0 t 35 0" fill="none" stroke="#FF5FA2" stroke-width="4"/>
+          <use href="#heart" x="98" y="2" width="24" height="24" fill="#FF5FA2"/>
+        </svg>
+      </div>
+
+      <div class="circle-item" data-reveal="pop" style="--d:.15s">
+        <div class="circle">
+          <div class="time">🎂 Ucapan</div>
+          <div class="meta">Ulang tahun · wisuda · terima kasih</div>
+          <div class="ic">
+            <svg width="58" height="58" viewBox="0 0 60 60"><rect x="12" y="30" width="36" height="22" rx="4" fill="#FF5FA2"/><rect x="27" y="14" width="6" height="16" rx="2" fill="#6D3FD6"/><path d="M30 4c4 5 4 8 0 10-4-2-4-5 0-10z" fill="#FFB547"/></svg>
+          </div>
+          <a class="btn" href="#">Lihat demo <span class="count">1</span></a>
+        </div>
+        <svg class="circle-art" viewBox="0 0 220 120" aria-hidden="true">
+          <ellipse cx="110" cy="110" rx="90" ry="10" fill="#1E1833" opacity=".25"/>
+          <path d="M30 104h160l-12-14H42z" fill="#FBF7FF" stroke="#1E1833" stroke-width="4" stroke-linejoin="round"/>
+          <rect x="54" y="48" width="112" height="44" rx="8" fill="#FFB547" stroke="#1E1833" stroke-width="4"/>
+          <path d="M54 62 q 14 10 28 0 t 28 0 t 28 0 t 28 0" fill="none" stroke="#FBF7FF" stroke-width="6"/>
+          <g fill="#6D3FD6" stroke="#1E1833" stroke-width="3"><rect x="78" y="22" width="8" height="26" rx="2"/><rect x="106" y="16" width="8" height="32" rx="2"/><rect x="134" y="22" width="8" height="26" rx="2"/></g>
+          <g fill="#FF5FA2" class="flame"><path d="M82 8c4 5 4 9 0 12-4-3-4-7 0-12z"/><path d="M110 2c4 5 4 9 0 12-4-3-4-7 0-12z"/><path d="M138 8c4 5 4 9 0 12-4-3-4-7 0-12z"/></g>
+        </svg>
+      </div>
+
+      <div class="circle-item" data-reveal="pop" style="--d:.3s">
+        <div class="circle">
+          <div class="time">🎁 Hadiah</div>
+          <div class="meta">Anniversary · kejutan · rindu</div>
+          <div class="ic"><svg width="58" height="58" viewBox="0 0 64 64"><use href="#logo"/></svg></div>
+          <a class="btn" href="#">Lihat demo <span class="count">1</span></a>
+        </div>
+        <svg class="circle-art" viewBox="0 0 220 120" aria-hidden="true">
+          <ellipse cx="110" cy="110" rx="96" ry="10" fill="#1E1833" opacity=".25"/>
+          <g transform="rotate(-8 70 80)"><rect x="24" y="50" width="96" height="62" rx="8" fill="#FBF7FF" stroke="#1E1833" stroke-width="4"/><path d="M26 54l46 32 46-32" fill="none" stroke="#1E1833" stroke-width="4"/><use href="#heart" x="62" y="70" width="20" height="20" fill="#FF5FA2"/></g>
+          <rect x="118" y="56" width="72" height="54" rx="6" fill="#6D3FD6" stroke="#1E1833" stroke-width="4"/>
+          <rect x="110" y="40" width="88" height="20" rx="5" fill="#6D3FD6" stroke="#1E1833" stroke-width="4"/>
+          <rect x="146" y="40" width="16" height="70" fill="#FFB547" stroke="#1E1833" stroke-width="4"/>
+          <path d="M154 40 c-12-22-34-16-28-4 4 6 16 6 28 4z M154 40 c12-22 34-16 28-4 -4 6-16 6-28 4z" fill="#FFB547" stroke="#1E1833" stroke-width="4" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PAKET ================= -->
+  <svg class="wave" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true" style="background:var(--primary-800)">
+    <path d="M0 40 V20 C 200 -6 400 46 600 20 S 1000 -6 1200 20 V40z" fill="#FBF7FF"/>
+  </svg>
+  <section class="pricing" id="paket">
+    <h2 class="h2" data-reveal="up">Pilih paket, <em style="color:var(--primary)">santai</em> aja</h2>
+    <p class="lead" data-reveal="up" style="--d:.1s">Atau atur sendiri jumlah harinya — harga dihitung otomatis per hari.</p>
+
+    <div class="tickets">
+      <div class="ticket" data-reveal="drop" style="--d:0s">
+        <div class="dur">7 Hari</div>
+        <div class="old">Rp 14.000</div>
+        <div class="price">Rp 12.000 <small>/ projek</small></div>
+        <hr><ul><li>Semua fitur editor</li><li>Link + QR</li><li>Statistik pengunjung</li></ul>
+      </div>
+      <div class="ticket best" data-reveal="drop" style="--d:.1s">
+        <span class="disc">-20%</span>
+        <div class="dur">30 Hari</div>
+        <div class="old">Rp 60.000</div>
+        <div class="price">Rp 48.000 <small>/ projek</small></div>
+        <hr><ul><li>Paling populer</li><li>Link + QR</li><li>Bisa diperpanjang</li></ul>
+      </div>
+      <div class="ticket" data-reveal="drop" style="--d:.2s">
+        <span class="disc">-40%</span>
+        <div class="dur">1 Tahun</div>
+        <div class="old">Rp 730.000</div>
+        <div class="price">Rp 438.000 <small>/ projek</small></div>
+        <hr><ul><li>Untuk momen tahunan</li><li>Link + QR</li><li>Hemat paling banyak</li></ul>
+      </div>
+      <div class="ticket forever" data-reveal="drop" style="--d:.3s">
+        <div class="dur">Selamanya</div>
+        <div class="old">&nbsp;</div>
+        <div class="price">Rp 199.000 <small>/ sekali bayar</small></div>
+        <hr><ul><li>Tanpa kedaluwarsa</li><li>Link + QR permanen</li><li>Cocok untuk kenangan</li></ul>
+      </div>
+    </div>
+
+    <div class="rules" data-reveal="up">
+      <svg width="54" height="54" viewBox="0 0 64 64" style="flex:none" aria-hidden="true"><use href="#logo"/></svg>
+      <div><b>Aturan masa aktif:</b> dihitung sejak kamu pertama kali klik <b>Publish</b>. Kalau 30 hari setelah bayar belum publish, masa aktif berjalan otomatis. Setelah habis, data disimpan 30 hari supaya bisa diperpanjang dengan link &amp; QR yang sama.</div>
+    </div>
+    <p class="note">Harga di atas hanya contoh tampilan. Harga asli diatur admin.</p>
+  </section>
+
+  <!-- ================= QR ================= -->
+  <svg class="wave" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true" style="background:var(--bg)">
+    <path d="M0 40 V20 C 200 46 400 -6 600 20 S 1000 46 1200 20 V40z" fill="#FF5FA2"/>
+  </svg>
+  <section class="qr" id="qr">
+    <h2 class="h2" data-reveal="up">QR-nya juga <em>lucu</em>!</h2>
+    <p class="lead" data-reveal="up" style="--d:.1s">Pilih bingkai, warna, dan logo. Area kode tidak dipotong, jadi tetap terbaca kamera HP. Unduh PNG atau SVG.</p>
+    <div class="qr-row" id="qrRow"></div>
+  </section>
+
+  <!-- ================= CTA ================= -->
+  <section class="final">
+    <h2 class="h2" data-reveal="pop">Siap bikin seseorang <em>senyum</em>?</h2>
+    <div class="btns" data-reveal="up" style="--d:.15s">
+      <a class="btn btn-sun" href="#momen">Lihat katalog</a>
+      <a class="btn btn-ghost" href="#">Masuk / Daftar</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <a href="#" class="brand"><svg width="28" height="28"><use href="#logo"/></svg>Bukado</a>
+  <span>Scan, buka, senyum. · © 2026 Bukado</span>
+  <nav><a href="#">Bantuan</a><a href="#">Syarat</a><a href="#">Privasi</a></nav>
+</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.documentElement.classList.add('js');
+
+  /* ---------- Animasi pembuka ---------- */
+  const intro = document.getElementById('intro');
+  const closeIntro = () => { intro.classList.add('done'); sessionStorage.setItem('bukado-intro', '1'); };
+  if (reduce || sessionStorage.getItem('bukado-intro')) intro.classList.add('done');
+  else { setTimeout(closeIntro, 1900); document.getElementById('skip').addEventListener('click', closeIntro); }
+
+  /* ---------- Pola QR dekoratif (contoh visual, bukan QR asli) ---------- */
+  function qrSvg(size, cell, color, seed) {
+    const n = Math.floor(size / cell); let s = seed; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+    let out = '';
+    const finder = (x, y) => {
+      out += `<rect x="${x*cell}" y="${y*cell}" width="${7*cell}" height="${7*cell}" rx="${cell}" fill="${color}"/>`
+           + `<rect x="${(x+1)*cell}" y="${(y+1)*cell}" width="${5*cell}" height="${5*cell}" rx="${cell*.6}" fill="#fff"/>`
+           + `<rect x="${(x+2)*cell}" y="${(y+2)*cell}" width="${3*cell}" height="${3*cell}" rx="${cell*.4}" fill="${color}"/>`;
+    };
+    const inFinder = (i, j) => (i < 8 && j < 8) || (i >= n - 8 && j < 8) || (i < 8 && j >= n - 8);
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      if (inFinder(i, j)) continue;
+      if (rnd() > .5) out += `<rect x="${i*cell}" y="${j*cell}" width="${cell}" height="${cell}" fill="${color}"/>`;
+    }
+    finder(0, 0); finder(n - 7, 0); finder(0, n - 7);
+    return out;
+  }
+  document.getElementById('phoneQr').innerHTML = `<g transform="translate(8 8)">${qrSvg(94, 4, '#1E1833', 7)}</g>`;
+  document.getElementById('cardQr').innerHTML = qrSvg(68, 3, '#6D3FD6', 11);
+
+  const frames = [
+    { name: 'Kotak',     color: '#6D3FD6', frame: `<rect x="6" y="6" width="188" height="188" rx="30" fill="#FBF7FF" stroke="#1E1833" stroke-width="6"/><rect x="16" y="16" width="168" height="168" rx="22" fill="none" stroke="#6D3FD6" stroke-width="4" stroke-dasharray="10 8"/>` },
+    { name: 'Love',      color: '#E8448A', frame: `<path d="M100 194 C 40 160 0 120 0 70 C0 30 30 4 62 4 C 80 4 92 14 100 26 C108 14 120 4 138 4 C170 4 200 30 200 70 C200 120 160 160 100 194z" fill="#FFD6E8" stroke="#1E1833" stroke-width="6"/>` },
+    { name: 'Bintang',   color: '#1E1833', frame: `<path d="M100 2 L126 62 L196 66 L144 112 L160 190 L100 152 L40 190 L56 112 L4 66 L74 62z" fill="#FFB547" stroke="#1E1833" stroke-width="6" stroke-linejoin="round"/>` },
+    { name: 'Lingkaran', color: '#3B2397', frame: `<circle cx="100" cy="100" r="96" fill="#E2D7FF" stroke="#1E1833" stroke-width="6"/><circle cx="100" cy="100" r="84" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="4 9" stroke-linecap="round"/>` },
+    { name: 'Kado',      color: '#6D3FD6', frame: `<path d="M100 40 C80 6 50 12 56 30 C59 38 80 40 100 40Z M100 40 C120 6 150 12 144 30 C141 38 120 40 100 40Z" fill="#FF5FA2" stroke="#1E1833" stroke-width="5" stroke-linejoin="round"/><rect x="8" y="40" width="184" height="154" rx="16" fill="#FFB547" stroke="#1E1833" stroke-width="6"/><rect x="90" y="40" width="20" height="154" fill="#FF5FA2" stroke="#1E1833" stroke-width="5"/>` },
+  ];
+  const qrBox = { Kotak: [52, 52], Love: [56, 54], Bintang: [64, 70], Lingkaran: [54, 54], Kado: [56, 82] };
+  document.getElementById('qrRow').innerHTML = frames.map((f, k) => {
+    const [x, y] = qrBox[f.name], size = f.name === 'Bintang' ? 72 : f.name === 'Kado' ? 88 : 96;
+    const cell = size / 24;
+    return `<div class="qr-item" data-reveal="pop" style="--d:${k * .08}s">
+      <svg viewBox="0 0 200 200" role="img" aria-label="Contoh bingkai QR ${f.name}">
+        ${f.frame}
+        <rect x="${x - 6}" y="${y - 6}" width="${size + 12}" height="${size + 12}" rx="8" fill="#fff"/>
+        <g transform="translate(${x} ${y})">${qrSvg(size, cell, f.color, 20 + k)}</g>
+        <g transform="translate(${x + size / 2 - 11} ${y + size / 2 - 11})"><rect width="22" height="22" rx="5" fill="#fff"/><use href="#logo" x="2" y="2" width="18" height="18"/></g>
+      </svg>${f.name}</div>`;
+  }).join('');
+
+  /* ---------- Reveal saat scroll ---------- */
+  const counters = (el) => el.querySelectorAll('[data-count]').forEach((c) => {
+    const target = +c.dataset.count; if (reduce) { c.textContent = target; return; }
+    let v = 0; const t = setInterval(() => { c.textContent = ++v; if (v >= target) clearInterval(t); }, 120);
+  });
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in'); counters(e.target); io.unobserve(e.target);
+  }), { threshold: .2, rootMargin: '0px 0px -60px 0px' });
+  document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+
+  /* ---------- Parallax + kado terbuka + progress ---------- */
+  const nav = document.getElementById('nav');
+  const progress = document.getElementById('progress');
+  const lid = document.getElementById('lid');
+  const hearts = document.getElementById('giftHearts');
+  const device = document.getElementById('device');
+  const ribbon = document.getElementById('ribbonPath');
+  const pars = [...document.querySelectorAll('[data-parallax]')];
+  const len = ribbon.getTotalLength();
+  ribbon.style.strokeDasharray = len;
+
+  let ticking = false;
+  function frame() {
+    ticking = false;
+    const y = scrollY, h = innerHeight;
+    const doc = document.documentElement.scrollHeight - h;
+    progress.style.transform = `scaleX(${doc > 0 ? y / doc : 0})`;
+    nav.classList.toggle('scrolled', y > 40);
+    if (reduce) return;
+    const p = Math.min(y / (h * .6), 1);              // 0 → 1 selama scroll awal hero
+    pars.forEach((el) => {
+      const base = el.classList.contains('bob') ? '' : '';
+      el.style.translate = `0 ${y * +el.dataset.parallax}px`;
+    });
+    lid.style.transform = `translate(${-30 * p}px, ${-70 * p}px) rotate(${-24 * p}deg)`;
+    hearts.setAttribute('opacity', Math.max(0, (p - .3) / .7));
+    hearts.style.transform = `translateY(${-40 * p}px)`;
+    device.style.transform = `scale(${1 - .06 * p}) translateY(${20 * p}px)`;
+    ribbon.style.strokeDashoffset = len * (1 - Math.min(1, .35 + p));
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
+  addEventListener('resize', frame);
+  frame();
+})();
+</script>
+</body>
+</html>

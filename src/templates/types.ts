@@ -1,0 +1,123 @@
+import type { ComponentType } from "react";
+
+/*
+ * Sistem template Bukado.
+ * Setiap template = komponen React + skema field. Editor (tahap 5) membuat
+ * form otomatis dari skema ini, jadi menambah template baru TIDAK mengubah editor.
+ */
+
+type FieldBase = {
+  /** Kunci data, unik di dalam satu bagian. */
+  key: string;
+  label: string;
+  /** Teks bantuan di bawah input editor. */
+  help?: string;
+  /** Wajib diisi (default: false). */
+  required?: boolean;
+};
+
+export type TextField = FieldBase & { type: "text"; max?: number; placeholder?: string };
+export type TextareaField = FieldBase & { type: "textarea"; max?: number; rows?: number; placeholder?: string };
+export type DateField = FieldBase & { type: "date" };
+export type DateTimeField = FieldBase & { type: "datetime" };
+export type TimeField = FieldBase & { type: "time" };
+export type UrlField = FieldBase & { type: "url"; placeholder?: string };
+/** Gambar: disimpan sebagai URL publik (Supabase Storage). `aspect` = lebar/tinggi untuk crop. */
+export type ImageField = FieldBase & { type: "image"; aspect: number; maxMB?: number };
+export type ColorField = FieldBase & { type: "color" };
+export type SelectField = FieldBase & { type: "select"; options: { value: string; label: string }[] };
+export type ListField = FieldBase & {
+  type: "list";
+  /** Label satu item, mis. "Acara". */
+  itemLabel: string;
+  min?: number;
+  max: number;
+  item: ScalarField[];
+};
+
+export type ScalarField =
+  | TextField
+  | TextareaField
+  | DateField
+  | DateTimeField
+  | TimeField
+  | UrlField
+  | ImageField
+  | ColorField
+  | SelectField;
+
+export type Field = ScalarField | ListField;
+
+export type Section = {
+  /** Id bagian, mis. "sampul", "acara". Unik di satu template. */
+  id: string;
+  label: string;
+  description?: string;
+  /** Bisa disembunyikan oleh user. Bagian wajib (mis. sampul) = false. */
+  toggleable: boolean;
+  fields: Field[];
+};
+
+/** Pilihan warna yang disediakan template (user memilih, bukan bebas). */
+export type Palette = {
+  id: string;
+  label: string;
+  colors: {
+    bg: string;
+    surface: string;
+    primary: string;
+    accent: string;
+    text: string;
+    muted: string;
+  };
+};
+
+/** Pilihan font (kunci dari src/templates/fonts.ts). */
+export type FontChoice = {
+  id: string;
+  label: string;
+  heading: TemplateFontKey;
+  body: TemplateFontKey;
+};
+
+export type TemplateFontKey = "playfair" | "greatVibes" | "fredoka" | "caveat" | "nunito" | "lora";
+
+/** Nilai satu bagian: `visible` + nilai tiap field. */
+export type SectionValue = { visible: boolean } & Record<string, unknown>;
+
+/** Bentuk data yang disimpan di projects.draft_data / published_data. */
+export type TemplateData = {
+  theme: {
+    palette: string;
+    font: string;
+    /** id dari music_tracks (tahap 5); null = tanpa musik. */
+    music: string | null;
+    /** ID lagu Spotify (22 karakter) untuk player embed; null = tidak dipakai. */
+    spotify?: string | null;
+  };
+  sections: Record<string, SectionValue>;
+};
+
+export type RenderMode = "demo" | "preview" | "live";
+
+export type TemplateProps = {
+  data: TemplateData;
+  mode: RenderMode;
+  /** URL file musik yang sudah di-resolve dari theme.music (opsional). */
+  musicUrl?: string | null;
+};
+
+export type TemplateDefinition = {
+  /** = templates.component_key di database. */
+  key: string;
+  name: string;
+  schema: { sections: Section[] };
+  theme: { palettes: Palette[]; fonts: FontChoice[] };
+  /** Template mendukung musik latar. */
+  music: boolean;
+  /** Data contoh untuk demo & nilai awal editor. */
+  sample: TemplateData;
+  Component: ComponentType<TemplateProps>;
+  /** Thumbnail bawaan (dipakai bila admin belum mengunggah gambar). */
+  Thumbnail: ComponentType<{ className?: string }>;
+};

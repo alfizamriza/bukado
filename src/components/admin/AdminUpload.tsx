@@ -1,0 +1,60 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useRef, useState, type ReactNode } from "react";
+
+/** Upload file admin ke /api/admin/upload, lalu muat ulang data halaman. */
+export function AdminUpload({
+  kind,
+  accept,
+  fields,
+  extra,
+  label = "Upload",
+}: {
+  kind: "thumbnail" | "music";
+  accept: string;
+  fields?: Record<string, string>;
+  extra?: ReactNode;
+  label?: string;
+}) {
+  const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
+  const [state, setState] = useState<{ busy: boolean; msg?: string; ok?: boolean }>({ busy: false });
+
+  return (
+    <form
+      ref={formRef}
+      className="grid min-w-0 gap-2"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        fd.set("kind", kind);
+        for (const [k, v] of Object.entries(fields ?? {})) fd.set(k, v);
+        setState({ busy: true });
+        try {
+          const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+          const body = (await res.json().catch(() => ({}))) as { error?: string };
+          if (!res.ok) return setState({ busy: false, ok: false, msg: body.error ?? "Upload gagal." });
+          formRef.current?.reset();
+          setState({ busy: false, ok: true, msg: "Terupload ✓" });
+          router.refresh();
+        } catch {
+          setState({ busy: false, ok: false, msg: "Upload gagal. Periksa koneksi." });
+        }
+      }}
+    >
+      {extra}
+      <div className="flex flex-wrap items-center gap-2">
+        <input type="file" name="file" accept={accept} required className="w-full min-w-0 text-xs file:mr-2 file:rounded-full file:border-0 file:bg-lavender file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-ink" />
+        <button type="submit" className="btn btn-outline px-3 py-1.5 text-sm" disabled={state.busy}>
+          {state.busy ? "Mengupload…" : label}
+        </button>
+        {state.msg ? (
+          <span role={state.ok ? "status" : "alert"} className={`text-sm font-medium ${state.ok ? "text-emerald-700" : "text-accent-600"}`}>
+            {state.msg}
+          </span>
+        ) : null}
+      </div>
+    </form>
+  );
+}

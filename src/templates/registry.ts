@@ -1,0 +1,37 @@
+import type { TemplateDefinition } from "./types";
+import BukuKenangan from "./buku-kenangan/Component";
+import { bukuKenanganSpec } from "./buku-kenangan/spec";
+import BukuKenanganThumbnail from "./buku-kenangan/Thumbnail";
+import JanjiSenja from "./janji-senja/Component";
+import { janjiSenjaSpec } from "./janji-senja/spec";
+import JanjiSenjaThumbnail from "./janji-senja/Thumbnail";
+import KotakRindu from "./kotak-rindu/Component";
+import { kotakRinduSpec } from "./kotak-rindu/spec";
+import KotakRinduThumbnail from "./kotak-rindu/Thumbnail";
+import KolamTenang from "./kolam-tenang/Component";
+import { kolamTenangSpec } from "./kolam-tenang/spec";
+import KolamTenangThumbnail from "./kolam-tenang/Thumbnail";
+import TiupLilin from "./tiup-lilin/Component";
+import { tiupLilinSpec } from "./tiup-lilin/spec";
+import TiupLilinThumbnail from "./tiup-lilin/Thumbnail";
+
+/*
+ * Daftar semua template. Menambah template baru:
+ *   1. buat folder src/templates/<kunci>/ berisi spec.ts, Component.tsx, Thumbnail.tsx
+ *   2. tambahkan satu entri di bawah
+ *   3. tambahkan baris di tabel templates dengan component_key = <kunci>
+ * Editor tidak perlu diubah.
+ */
+const definitions: TemplateDefinition[] = [
+  { ...janjiSenjaSpec, Component: JanjiSenja, Thumbnail: JanjiSenjaThumbnail },
+  { ...tiupLilinSpec, Component: TiupLilin, Thumbnail: TiupLilinThumbnail },
+  { ...kotakRinduSpec, Component: KotakRindu, Thumbnail: KotakRinduThumbnail },
+  { ...kolamTenangSpec, Component: KolamTenang, Thumbnail: KolamTenangThumbnail },
+  { ...bukuKenanganSpec, Component: BukuKenangan, Thumbnail: BukuKenanganThumbnail },
+];
+
+export const templateRegistry: ReadonlyMap<string, TemplateDefinition> = new Map(definitions.map((d) => [d.key, d]));
+
+export function getTemplateDefinition(componentKey: string): TemplateDefinition | undefined {
+  return templateRegistry.get(componentKey);
+}
