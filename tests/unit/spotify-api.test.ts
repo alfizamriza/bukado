@@ -82,4 +82,13 @@ describe("Spotify Web API search", () => {
     expect(calls.length).toBe(0);
     await expect(searchTracks("x y")).rejects.toThrow();
   });
+
+  it("403 menyembunyikan pencarian sementara", async () => {
+    mockFetch(403);
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { searchTracks, isSpotifySearchConfigured } = await import("@/lib/spotify-api");
+    expect(isSpotifySearchConfigured()).toBe(true);
+    await expect(searchTracks("x y")).rejects.toThrow();
+    expect(isSpotifySearchConfigured()).toBe(false);
+  });
 });

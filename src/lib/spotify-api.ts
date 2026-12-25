@@ -11,9 +11,15 @@ import { SPOTIFY_TRACK_ID, type SpotifyTrack } from "@/lib/spotify";
 export type { SpotifyTrack };
 
 let token: { value: string; expiresAt: number } | null = null;
+/**
+ * Spotify menolak akses (403, mis. pemilik app belum Premium) → kotak cari
+ * disembunyikan sementara agar user tidak terus melihat pencarian yang gagal.
+ */
+let blockedUntil = 0;
+const BLOCK_MS = 60 * 60 * 1000;
 
 export function isSpotifySearchConfigured(): boolean {
-  return spotifyEnv() !== null;
+  return spotifyEnv() !== null && Date.now() >= blockedUntil;
 }
 
 async function appToken(): Promise<string> {
@@ -58,6 +64,10 @@ export async function searchTracks(query: string, limit = 8): Promise<SpotifyTra
     // Token dicabut/kedaluwarsa lebih awal → minta baru sekali.
     token = null;
     res = await run();
+  }
+  if (res.status === 403) {
+    blockedUntil = Date.now() + BLOCK_MS;
+    console.warn("[spotify] Pencarian ditolak (403). Spotify mewajibkan pemilik app punya Premium aktif. Kotak cari disembunyikan 1 jam.");
   }
   if (!res.ok) throw new Error(`Pencarian Spotify gagal (${res.status}).`);
   const body = (await res.json()) as { tracks?: { items?: ApiTrack[] } };
