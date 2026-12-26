@@ -1,0 +1,6 @@
+payment_link_type,order_id,payment_link_id,gross_amount,first_name,last_name,phone,email,item_details_id,item_details_name,item_details_price,item_details_quantity,dynamic_amount_preset_amount,dynamic_amount_min_amount,dynamic_amount_max_amount,custom_field1,custom_bni_va_number,custom_bca_va_number,custom_bri_va_number,custom_permata_va_number,custom_cimb_va_number
+FIXED_AMOUNT,,bukado-kolam-tenang,179000,Pelanggan,Bukado,,,TPL-KOLAM-TENANG,Template Kolam Tenang (Lifetime),179000,1,,,,Bukado template kolam-tenang lifetime,,,,,
+FIXED_AMOUNT,,bukado-janji-senja,249000,Pelanggan,Bukado,,,TPL-JANJI-SENJA,Template Janji Senja (Lifetime),249000,1,,,,Bukado template janji-senja lifetime,,,,,
+FIXED_AMOUNT,,bukado-tiup-lilin,149000,Pelanggan,Bukado,,,TPL-TIUP-LILIN,Template Tiup Lilin (Lifetime),149000,1,,,,Bukado template tiup-lilin lifetime,,,,,
+FIXED_AMOUNT,,bukado-kotak-rindu,179000,Pelanggan,Bukado,,,TPL-KOTAK-RINDU,Template Kotak Rindu (Lifetime),179000,1,,,,Bukado template kotak-rindu lifetime,,,,,
+FIXED_AMOUNT,,bukado-buku-kenangan,199000,Pelanggan,Bukado,,,TPL-BUKU-KENANGAN,Template Buku Kenangan (Lifetime),199000,1,,,,Bukado template buku-kenangan lifetime,,,,,

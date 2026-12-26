@@ -1,8 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { formatCoords, parseCoords } from "@/lib/coords";
 import { emptyItem } from "@/templates/editor-model";
 import type { Field, ListField, ScalarField } from "@/templates/types";
+import { CameraCapture } from "./CameraCapture";
 import { ImageCropper } from "./ImageCropper";
 
 /** Pesan error per path, mis. "sections.acara.daftar.0.nama". */
@@ -59,7 +61,7 @@ export function ScalarInput({
     case "text":
       count = field.max ? `${value.length}/${field.max}` : undefined;
       control = (
-        <input {...common} type="text" className={inputClass(error)} value={value} maxLength={field.max ?? 120} placeholder={field.placeholder} onChange={(e) => onChange(e.target.value)} />
+        <input {...common} type="text" inputMode={field.inputMode} className={inputClass(error)} value={value} maxLength={field.max ?? 120} placeholder={field.placeholder} onChange={(e) => onChange(e.target.value)} />
       );
       break;
     case "textarea":
@@ -100,6 +102,32 @@ export function ScalarInput({
         </div>
       );
       break;
+    case "coords": {
+      const parsed = parseCoords(value);
+      control = (
+        <div className="grid gap-1">
+          <input
+            {...common}
+            type="text"
+            inputMode="decimal"
+            className={inputClass(error)}
+            value={value}
+            placeholder="-6.2088, 106.8456"
+            onChange={(e) => onChange(e.target.value)}
+            // Link/angka yang ditempel disimpan dalam bentuk baku "lat,lng".
+            onBlur={() => {
+              if (parsed) onChange(formatCoords(parsed));
+            }}
+          />
+          <span className="text-xs text-muted">
+            {parsed
+              ? `✓ ${parsed.lat}, ${parsed.lng}`
+              : "Di Google Maps, klik kanan lokasi → klik angka koordinat untuk menyalin. Bisa juga tempel link Google Maps."}
+          </span>
+        </div>
+      );
+      break;
+    }
     case "select":
       control = (
         <select {...common} className={inputClass(error)} value={value} onChange={(e) => onChange(e.target.value)}>
@@ -113,7 +141,7 @@ export function ScalarInput({
       );
       break;
     case "image":
-      control = <ImageInput id={id} aspect={field.aspect} value={value} onChange={onChange} uploadUrl={uploadUrl} label={field.label} />;
+      control = <ImageInput id={id} aspect={field.aspect} value={value} onChange={onChange} uploadUrl={uploadUrl} label={field.label} camera={field.camera} />;
       break;
   }
 
@@ -133,6 +161,7 @@ function ImageInput({
   onChange,
   uploadUrl,
   label,
+  camera,
 }: {
   id: string;
   aspect: number;
@@ -140,11 +169,18 @@ function ImageInput({
   onChange: (v: string) => void;
   uploadUrl: string;
   label: string;
+  camera?: boolean;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const [cameraOpen, setCameraOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const cameraUnavailable = useCallback(() => {
+    setCameraOpen(false);
+    setError("Kamera tidak tersedia. Pilih foto dari galeri.");
+    fileRef.current?.click();
+  }, []);
 
   const upload = async (blob: Blob) => {
     setFile(null);
@@ -182,6 +218,11 @@ function ImageInput({
           <button type="button" id={id} className="btn btn-outline px-3 py-1.5 text-sm" disabled={uploading} onClick={() => fileRef.current?.click()}>
             {uploading ? "Mengunggah…" : value ? "Ganti" : "Unggah"}
           </button>
+          {camera ? (
+            <button type="button" className="btn btn-outline px-3 py-1.5 text-sm" disabled={uploading} onClick={() => setCameraOpen(true)}>
+              📸 Kamera
+            </button>
+          ) : null}
           {value && !uploading ? (
             <button type="button" className="px-2 text-sm font-semibold text-accent-600 hover:underline" onClick={() => onChange("")}>
               Hapus
@@ -209,6 +250,16 @@ function ImageInput({
           setFile(f);
         }}
       />
+      {cameraOpen ? (
+        <CameraCapture
+          onClose={() => setCameraOpen(false)}
+          onUnavailable={cameraUnavailable}
+          onCapture={(f) => {
+            setCameraOpen(false);
+            setFile(f);
+          }}
+        />
+      ) : null}
       {file ? <ImageCropper file={file} aspect={aspect} onCancel={() => setFile(null)} onDone={upload} /> : null}
     </div>
   );

@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { BoothStrips } from "@/components/dashboard/BoothStrips";
 import { QrDesigner } from "@/components/qr/QrDesigner";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { requireUser } from "@/lib/auth";
+import { BOOTH_TEMPLATE_KEY, listBoothStrips } from "@/lib/booth/server";
 import { formatDateTimeWib, formatDateWib, requestTimeMs } from "@/lib/format";
 import { getOrigin } from "@/lib/origin";
 import { loadOwnProject } from "@/lib/projects/server";
@@ -44,6 +46,11 @@ async function Project({ params }: Pick<PageProps<"/dashboard/projek/[projectId]
   const days = Array.from({ length: 14 }, (_, i) => wibDate(now - (13 - i) * DAY_MS));
   const sum = (n: number) => Array.from({ length: n }, (_, i) => byDay.get(wibDate(now - i * DAY_MS)) ?? 0).reduce((a, b) => a + b, 0);
   const max = Math.max(1, ...days.map((d) => byDay.get(d) ?? 0));
+
+  const isBooth = project.template.componentKey === BOOTH_TEMPLATE_KEY;
+  const strips = isBooth ? await listBoothStrips(projectId) : [];
+  const opening = project.data.sections.pembuka;
+  const receiver = (opening && typeof opening.untuk === "string" && opening.untuk.trim()) || "penerima";
 
   const origin = await getOrigin();
   const url = project.slug ? `${origin}/${project.slug}` : null;
@@ -110,6 +117,14 @@ async function Project({ params }: Pick<PageProps<"/dashboard/projek/[projectId]
           <p className="text-muted">Belum publish. Klik Publish di editor untuk mendapatkan link &amp; QR.</p>
         )}
       </section>
+
+      {isBooth ? (
+        <BoothStrips
+          projectId={project.id}
+          receiver={receiver}
+          strips={strips.map((st) => ({ ...st, createdLabel: formatDateTimeWib(st.createdAt) }))}
+        />
+      ) : null}
 
       {url ? (
         <section className="card grid gap-4 p-5">

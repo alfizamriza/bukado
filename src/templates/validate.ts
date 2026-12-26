@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parseCoords } from "@/lib/coords";
 import { SPOTIFY_TRACK_ID } from "@/lib/spotify";
 import type { Field, ScalarField, TemplateDefinition } from "./types";
 
@@ -49,8 +50,12 @@ function scalarSchema(field: ScalarField, opts: ValidateOptions): z.ZodType<stri
   const required = field.required && !opts.draft;
   const req = (s: z.ZodString) => (required ? s.min(1, `${field.label} wajib diisi.`) : s);
   switch (field.type) {
-    case "text":
-      return req(z.string().trim().max(field.max ?? TEXT_DEFAULT_MAX, `${field.label} terlalu panjang.`));
+    case "text": {
+      const base = req(z.string().trim().max(field.max ?? TEXT_DEFAULT_MAX, `${field.label} terlalu panjang.`));
+      if (!field.pattern) return base;
+      const re = new RegExp(field.pattern);
+      return base.refine((v) => v === "" || re.test(v), field.patternMessage ?? `${field.label}: format tidak valid.`);
+    }
     case "textarea":
       return req(z.string().max(field.max ?? TEXTAREA_DEFAULT_MAX, `${field.label} terlalu panjang.`));
     case "date":
@@ -70,6 +75,8 @@ function scalarSchema(field: ScalarField, opts: ValidateOptions): z.ZodType<stri
     }
     case "color":
       return optional(z.string().regex(HEX, `${field.label}: warna tidak valid.`), required);
+    case "coords":
+      return optional(z.string().max(2000).refine((v) => parseCoords(v) !== null, `${field.label}: Koordinat tidak valid.`), required);
     case "select": {
       const values = field.options.map((o) => o.value) as [string, ...string[]];
       return optional(z.enum(values), required) as z.ZodType<string>;

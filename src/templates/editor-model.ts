@@ -45,7 +45,10 @@ export function normalizeTemplateData(def: TemplateDefinition, raw: unknown): Te
   for (const section of def.schema.sections) {
     const rawSection = (rawSections as Record<string, unknown>)[section.id];
     const obj = rawSection && typeof rawSection === "object" ? (rawSection as Record<string, unknown>) : {};
-    const value: SectionValue = { visible: section.toggleable ? obj.visible !== false : true };
+    // Bagian yang ditambahkan ke template SETELAH data ini disimpan belum punya isi:
+    // sembunyikan (bila boleh) agar kado lama tidak mendadak gagal validasi/terbit kosong.
+    const addedLater = !rawSection && Object.keys(rawSections).length > 0;
+    const value: SectionValue = { visible: section.toggleable ? !addedLater && obj.visible !== false : true };
     for (const field of section.fields) value[field.key] = normalizeField(field, obj[field.key]);
     sections[section.id] = value;
   }

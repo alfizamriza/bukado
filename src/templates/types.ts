@@ -16,15 +16,26 @@ type FieldBase = {
   required?: boolean;
 };
 
-export type TextField = FieldBase & { type: "text"; max?: number; placeholder?: string };
+export type TextField = FieldBase & {
+  type: "text";
+  max?: number;
+  placeholder?: string;
+  /** Regex (tanpa garis miring) yang harus cocok bila diisi, mis. "^\d{4,6}$". */
+  pattern?: string;
+  /** Pesan bila `pattern` tidak cocok. */
+  patternMessage?: string;
+  inputMode?: "numeric" | "text";
+};
 export type TextareaField = FieldBase & { type: "textarea"; max?: number; rows?: number; placeholder?: string };
 export type DateField = FieldBase & { type: "date" };
 export type DateTimeField = FieldBase & { type: "datetime" };
 export type TimeField = FieldBase & { type: "time" };
 export type UrlField = FieldBase & { type: "url"; placeholder?: string };
 /** Gambar: disimpan sebagai URL publik (Supabase Storage). `aspect` = lebar/tinggi untuk crop. */
-export type ImageField = FieldBase & { type: "image"; aspect: number; maxMB?: number };
+export type ImageField = FieldBase & { type: "image"; aspect: number; maxMB?: number; /** Tampilkan tombol "Ambil dengan kamera" di editor. */ camera?: boolean };
 export type ColorField = FieldBase & { type: "color" };
+/** Koordinat lokasi; disimpan sebagai "lat,lng" (lihat src/lib/coords.ts). */
+export type CoordsField = FieldBase & { type: "coords" };
 export type SelectField = FieldBase & { type: "select"; options: { value: string; label: string }[] };
 export type ListField = FieldBase & {
   type: "list";
@@ -44,7 +55,8 @@ export type ScalarField =
   | UrlField
   | ImageField
   | ColorField
-  | SelectField;
+  | SelectField
+  | CoordsField;
 
 export type Field = ScalarField | ListField;
 
@@ -105,6 +117,8 @@ export type TemplateProps = {
   mode: RenderMode;
   /** URL file musik yang sudah di-resolve dari theme.music (opsional). */
   musicUrl?: string | null;
+  /** Slug kado (hanya mode "live"), untuk fitur yang mengirim data balik, mis. strip photobooth. */
+  giftSlug?: string;
 };
 
 export type TemplateDefinition = {

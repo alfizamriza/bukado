@@ -140,3 +140,16 @@ describe("slug & QR", async () => {
     expect(contrastRatio("#ffffff", "#ffffff")).toBeCloseTo(1, 5);
   });
 });
+
+describe("normalizeTemplateData: bagian baru di template lama", () => {
+  it("bagian toggleable yang belum ada di data tersimpan disembunyikan, bukan tampil kosong", async () => {
+    const { photoboothUltahSpec } = await import("@/templates/photobooth-ultah/spec");
+    const spec = photoboothUltahSpec as unknown as Parameters<typeof normalizeTemplateData>[0];
+    const old = structuredClone(spec.sample) as { sections: Record<string, unknown> };
+    delete old.sections.roda;
+    const data = normalizeTemplateData(spec, old);
+    expect(data.sections.roda?.visible).toBe(false);
+    expect(data.sections.peta?.visible).toBe(true);
+    expect(data.sections.surat?.visible).toBe(true);
+  });
+});

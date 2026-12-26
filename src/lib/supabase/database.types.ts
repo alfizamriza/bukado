@@ -129,6 +129,17 @@ export type ProjectImageRow = {
   created_at: string;
 };
 
+/** Strip photobooth kiriman penerima kado (bucket privat booth-strips). */
+export type BoothStripRow = {
+  id: string;
+  project_id: string;
+  path: string;
+  bytes: number;
+  width: number;
+  height: number;
+  created_at: string;
+};
+
 export type MusicTrackRow = {
   id: string;
   title: string;
@@ -296,6 +307,7 @@ export type Database = {
       payment_notifications: TableOf<PaymentNotificationRow, "id" | "fraud_status" | "processed_at" | "received_at">;
       promo_redemptions: TableOf<PromoRedemptionRow, "id" | "created_at">;
       project_images: TableOf<ProjectImageRow, "id" | "created_at">;
+      booth_strips: TableOf<BoothStripRow, "id" | "created_at">;
       project_slug_history: TableOf<ProjectSlugHistoryRow, "replaced_at">;
       project_daily_views: TableOf<ProjectDailyViewsRow, "views">;
       admin_audit_logs: TableOf<AdminAuditLogRow, "id" | "admin_id" | "target_id" | "payload" | "created_at">;

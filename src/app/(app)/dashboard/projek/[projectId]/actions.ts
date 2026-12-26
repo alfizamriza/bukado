@@ -1,6 +1,8 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
+import { deleteBoothStrip } from "@/lib/booth/server";
 import { UUID_RE } from "@/lib/projects/server";
 import { contrastRatio, qrConfigSchema } from "@/lib/qr";
 import type { Json } from "@/lib/supabase/database.types";
@@ -25,5 +27,20 @@ export async function saveQrConfig(input: { projectId: string; config: unknown }
     .select("id")
     .maybeSingle();
   if (error || !data) return { ok: false, error: "Gagal menyimpan desain QR." };
+  return { ok: true };
+}
+
+export type RemoveStripResult = { ok: true } | { ok: false; error: string };
+
+/** Hapus strip photobooth. Kepemilikan dicek lewat RLS (user hanya bisa membaca projeknya sendiri). */
+export async function removeBoothStrip(input: { projectId: string; stripId: string }): Promise<RemoveStripResult> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: "Sesi berakhir. Silakan masuk lagi." };
+  if (!UUID_RE.test(input.projectId) || !UUID_RE.test(input.stripId)) return { ok: false, error: "Data tidak valid." };
+  const supabase = await createClient();
+  const { data: own } = await supabase.from("projects").select("id, user_id").eq("id", input.projectId).maybeSingle();
+  if (!own || own.user_id !== user.id) return { ok: false, error: "Projek tidak ditemukan." };
+  await deleteBoothStrip(input.projectId, input.stripId);
+  revalidatePath(`/dashboard/projek/${input.projectId}`);
   return { ok: true };
 }

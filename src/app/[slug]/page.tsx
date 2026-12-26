@@ -110,7 +110,7 @@ async function Gift({ params }: Pick<PageProps<"/[slug]">, "params">) {
   const { Component } = def;
   return (
     <div className={templateFontVariables}>
-      <Component data={data} mode="live" musicUrl={musicUrl} />
+      <Component data={data} mode="live" musicUrl={musicUrl} giftSlug={v.slug} />
     </div>
   );
 }
