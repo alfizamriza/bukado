@@ -32,7 +32,15 @@ export type DateTimeField = FieldBase & { type: "datetime" };
 export type TimeField = FieldBase & { type: "time" };
 export type UrlField = FieldBase & { type: "url"; placeholder?: string };
 /** Gambar: disimpan sebagai URL publik (Supabase Storage). `aspect` = lebar/tinggi untuk crop. */
-export type ImageField = FieldBase & { type: "image"; aspect: number; maxMB?: number; /** Tampilkan tombol "Ambil dengan kamera" di editor. */ camera?: boolean };
+export type ImageField = FieldBase & {
+  type: "image";
+  aspect: number;
+  maxMB?: number;
+  /** Tampilkan tombol "Ambil dengan kamera" di editor. */
+  camera?: boolean;
+  /** Isi dengan menggambar (mis. tanda tangan) di editor, bukan mengunggah foto. */
+  draw?: boolean;
+};
 export type ColorField = FieldBase & { type: "color" };
 /** Koordinat lokasi; disimpan sebagai "lat,lng" (lihat src/lib/coords.ts). */
 export type CoordsField = FieldBase & { type: "coords" };
@@ -44,6 +52,8 @@ export type ListField = FieldBase & {
   min?: number;
   max: number;
   item: ScalarField[];
+  /** Kunci field item yang nilainya tidak boleh sama antar-item (nilai kosong diabaikan). */
+  unique?: string;
 };
 
 export type ScalarField =

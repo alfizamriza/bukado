@@ -15,6 +15,21 @@ export const brand = {
     "Undangan digital, kartu ucapan, dan hadiah digital yang siap dibagikan lewat link dan QR.",
   /** Domain tampilan untuk link publik, mis. "bukado.id/nama-kamu". */
   domain: "kadolink.vercel.app",
+  /**
+   * Kontak usaha yang tampil di halaman Kontak, FAQ, dan kebijakan. Harus sama dengan data
+   * yang terdaftar di payment gateway (lokasi usaha & nomor telepon).
+   */
+  contact: {
+    /** Nomor tampilan. */
+    phone: "0899-2001-252",
+    /** Nomor format internasional tanpa "+", untuk tautan wa.me dan tel:. */
+    phoneIntl: "628992001252",
+    city: "Banda Aceh",
+    province: "Aceh",
+    country: "Indonesia",
+    /** Jam layanan (WIB). */
+    hours: "Senin–Sabtu, 09.00–21.00 WIB",
+  },
   locale: "id-ID",
   currency: "IDR",
   timeZone: "Asia/Jakarta",

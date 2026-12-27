@@ -87,10 +87,22 @@ function scalarSchema(field: ScalarField, opts: ValidateOptions): z.ZodType<stri
 function fieldSchema(field: Field, opts: ValidateOptions): z.ZodType {
   if (field.type !== "list") return scalarSchema(field, opts);
   const item = z.object(Object.fromEntries(field.item.map((f) => [f.key, scalarSchema(f, opts)]))).strict();
-  return z
+  const list = z
     .array(item)
     .min(opts.draft ? 0 : (field.min ?? 0), `${field.label}: minimal ${field.min ?? 0} item.`)
     .max(field.max, `${field.label}: maksimal ${field.max} item.`);
+  const key = field.unique;
+  if (!key) return list;
+  const label = field.item.find((f) => f.key === key)?.label ?? key;
+  return list.superRefine((items, ctx) => {
+    const seen = new Set<unknown>();
+    items.forEach((it, i) => {
+      const v = (it as Record<string, unknown>)[key];
+      if (v === "" || v === undefined) return;
+      if (seen.has(v)) ctx.addIssue({ code: "custom", path: [i, key], message: `${label} sudah dipakai di ${field.itemLabel.toLowerCase()} lain.` });
+      seen.add(v);
+    });
+  });
 }
 
 /** Bangun validator Zod untuk seluruh data satu template. */

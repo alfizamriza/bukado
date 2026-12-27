@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
 import { deleteBoothStrip } from "@/lib/booth/server";
+import { deleteJanjiResponse } from "@/lib/janji/server";
 import { UUID_RE } from "@/lib/projects/server";
 import { contrastRatio, qrConfigSchema } from "@/lib/qr";
 import type { Json } from "@/lib/supabase/database.types";
@@ -41,6 +42,19 @@ export async function removeBoothStrip(input: { projectId: string; stripId: stri
   const { data: own } = await supabase.from("projects").select("id, user_id").eq("id", input.projectId).maybeSingle();
   if (!own || own.user_id !== user.id) return { ok: false, error: "Projek tidak ditemukan." };
   await deleteBoothStrip(input.projectId, input.stripId);
+  revalidatePath(`/dashboard/projek/${input.projectId}`);
+  return { ok: true };
+}
+
+/** Hapus tanda tangan/harapan kiriman penerima. Kepemilikan dicek lewat RLS seperti strip photobooth. */
+export async function removeJanjiResponse(input: { projectId: string; responseId: string }): Promise<RemoveStripResult> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: "Sesi berakhir. Silakan masuk lagi." };
+  if (!UUID_RE.test(input.projectId) || !UUID_RE.test(input.responseId)) return { ok: false, error: "Data tidak valid." };
+  const supabase = await createClient();
+  const { data: own } = await supabase.from("projects").select("id, user_id").eq("id", input.projectId).maybeSingle();
+  if (!own || own.user_id !== user.id) return { ok: false, error: "Projek tidak ditemukan." };
+  await deleteJanjiResponse(input.projectId, input.responseId);
   revalidatePath(`/dashboard/projek/${input.projectId}`);
   return { ok: true };
 }

@@ -21,6 +21,8 @@
     "server-only": "^0.0.1",
     "sharp": "^0.35.6",
     "three": "^0.188.0",
+    "three128": "npm:three@^0.128.0",
+    "three149": "npm:three@^0.149.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

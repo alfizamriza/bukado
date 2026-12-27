@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored ThreeUI sources, kept byte-exact (hash-tested in tests/unit/janji-tahun-baru.test.ts).
+    "src/templates/janji-tahun-baru/threeui/**",
+    "public/janji-tahun-baru/**",
   ]),
 ]);
 

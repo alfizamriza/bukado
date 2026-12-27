@@ -140,6 +140,15 @@ export type BoothStripRow = {
   created_at: string;
 };
 
+export type JanjiResponseRow = {
+  id: string;
+  project_id: string;
+  kind: "signature" | "wish";
+  path: string | null;
+  text: string | null;
+  created_at: string;
+};
+
 export type MusicTrackRow = {
   id: string;
   title: string;
@@ -308,6 +317,7 @@ export type Database = {
       promo_redemptions: TableOf<PromoRedemptionRow, "id" | "created_at">;
       project_images: TableOf<ProjectImageRow, "id" | "created_at">;
       booth_strips: TableOf<BoothStripRow, "id" | "created_at">;
+      janji_responses: TableOf<JanjiResponseRow, "id" | "created_at">;
       project_slug_history: TableOf<ProjectSlugHistoryRow, "replaced_at">;
       project_daily_views: TableOf<ProjectDailyViewsRow, "views">;
       admin_audit_logs: TableOf<AdminAuditLogRow, "id" | "admin_id" | "target_id" | "payload" | "created_at">;

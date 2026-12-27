@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import { formatCoords, parseCoords } from "@/lib/coords";
 import { emptyItem } from "@/templates/editor-model";
 import type { Field, ListField, ScalarField } from "@/templates/types";
+import { SignaturePad, type SignaturePadHandle } from "@/templates/shared/SignaturePad";
 import { CameraCapture } from "./CameraCapture";
 import { ImageCropper } from "./ImageCropper";
 
@@ -141,7 +142,7 @@ export function ScalarInput({
       );
       break;
     case "image":
-      control = <ImageInput id={id} aspect={field.aspect} value={value} onChange={onChange} uploadUrl={uploadUrl} label={field.label} camera={field.camera} />;
+      control = <ImageInput id={id} aspect={field.aspect} value={value} onChange={onChange} uploadUrl={uploadUrl} label={field.label} camera={field.camera} draw={field.draw} />;
       break;
   }
 
@@ -162,6 +163,7 @@ function ImageInput({
   uploadUrl,
   label,
   camera,
+  draw,
 }: {
   id: string;
   aspect: number;
@@ -170,9 +172,11 @@ function ImageInput({
   uploadUrl: string;
   label: string;
   camera?: boolean;
+  draw?: boolean;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
+  const [drawOpen, setDrawOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -188,7 +192,7 @@ function ImageInput({
     setError(null);
     try {
       const form = new FormData();
-      form.append("file", blob, "gambar.jpg");
+      form.append("file", blob, blob.type === "image/png" ? "gambar.png" : "gambar.jpg");
       const res = await fetch(uploadUrl, { method: "POST", body: form });
       const body = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (!res.ok || !body.url) throw new Error(body.error ?? "Gagal mengunggah gambar.");
@@ -215,9 +219,15 @@ function ImageInput({
       </div>
       <div className="grid gap-1">
         <div className="flex flex-wrap gap-2">
-          <button type="button" id={id} className="btn btn-outline px-3 py-1.5 text-sm" disabled={uploading} onClick={() => fileRef.current?.click()}>
-            {uploading ? "Mengunggah…" : value ? "Ganti" : "Unggah"}
-          </button>
+          {draw ? (
+            <button type="button" id={id} className="btn btn-outline px-3 py-1.5 text-sm" disabled={uploading} onClick={() => setDrawOpen(true)}>
+              {uploading ? "Mengunggah…" : value ? "Gambar ulang" : "✍️ Gambar"}
+            </button>
+          ) : (
+            <button type="button" id={id} className="btn btn-outline px-3 py-1.5 text-sm" disabled={uploading} onClick={() => fileRef.current?.click()}>
+              {uploading ? "Mengunggah…" : value ? "Ganti" : "Unggah"}
+            </button>
+          )}
           {camera ? (
             <button type="button" className="btn btn-outline px-3 py-1.5 text-sm" disabled={uploading} onClick={() => setCameraOpen(true)}>
               📸 Kamera
@@ -234,7 +244,7 @@ function ImageInput({
             {error}
           </p>
         ) : (
-          <p className="text-xs text-muted">JPG, PNG, atau WebP. Maks. 8 MB.</p>
+          <p className="text-xs text-muted">{draw ? "Gambar dengan jari atau mouse." : "JPG, PNG, atau WebP. Maks. 8 MB."}</p>
         )}
       </div>
       <input
@@ -261,6 +271,57 @@ function ImageInput({
         />
       ) : null}
       {file ? <ImageCropper file={file} aspect={aspect} onCancel={() => setFile(null)} onDone={upload} /> : null}
+      {drawOpen ? (
+        <DrawDialog
+          label={label}
+          aspect={aspect}
+          onCancel={() => setDrawOpen(false)}
+          onDone={(blob) => {
+            setDrawOpen(false);
+            void upload(blob);
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+/** Dialog menggambar (mis. tanda tangan) untuk field gambar `draw`. Hasil PNG transparan. */
+function DrawDialog({ label, aspect, onCancel, onDone }: { label: string; aspect: number; onCancel: () => void; onDone: (blob: Blob) => void }) {
+  const padRef = useRef<SignaturePadHandle>(null);
+  const [hasInk, setHasInk] = useState(false);
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center bg-ink/60 p-4" role="dialog" aria-modal="true" aria-label={label}>
+      <div className="card grid w-full max-w-lg gap-3 p-4">
+        <p className="font-heading text-lg font-extrabold">{label}</p>
+        <div className="overflow-hidden rounded-xl border-2 border-dashed border-lavender bg-white" style={{ aspectRatio: String(aspect) }}>
+          <SignaturePad ref={padRef} onInkChange={setHasInk} label={label} />
+        </div>
+        <div className="flex flex-wrap justify-between gap-2">
+          <button type="button" className="btn btn-outline px-3 py-1.5 text-sm" onClick={() => padRef.current?.clear()} disabled={!hasInk}>
+            Hapus coretan
+          </button>
+          <div className="flex gap-2">
+            <button type="button" className="btn btn-outline px-3 py-1.5 text-sm" onClick={onCancel}>
+              Batal
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary px-3 py-1.5 text-sm"
+              disabled={!hasInk || busy}
+              onClick={async () => {
+                setBusy(true);
+                const blob = await padRef.current?.toBlob();
+                setBusy(false);
+                if (blob) onDone(blob);
+              }}
+            >
+              Simpan
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

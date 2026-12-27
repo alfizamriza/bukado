@@ -15,7 +15,7 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   // route aplikasi
   "admin", "api", "auth", "bantuan", "bayar", "beli", "brand", "daftar", "dashboard", "demo", "editor",
   "harga", "icon", "katalog", "keluar", "lupa-sandi", "masuk", "atur-sandi", "pratinjau", "privasi",
-  "syarat", "template", "templates", "static", "public", "assets", "images", "img", "favicon",
+  "syarat", "faq", "refund", "kontak", "template", "templates", "static", "public", "assets", "images", "img", "favicon",
   "robots", "sitemap", "manifest", "next", "vercel", "supabase",
   // menyesatkan / umum
   "bukado", "kadolink", "official", "resmi", "support", "help", "login", "logout", "register", "signup",

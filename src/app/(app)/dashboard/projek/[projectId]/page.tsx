@@ -3,10 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BoothStrips } from "@/components/dashboard/BoothStrips";
+import { JanjiResponses } from "@/components/dashboard/JanjiResponses";
 import { QrDesigner } from "@/components/qr/QrDesigner";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { requireUser } from "@/lib/auth";
 import { BOOTH_TEMPLATE_KEY, listBoothStrips } from "@/lib/booth/server";
+import { JANJI_TEMPLATE_KEY, listJanjiResponses } from "@/lib/janji/server";
 import { formatDateTimeWib, formatDateWib, requestTimeMs } from "@/lib/format";
 import { getOrigin } from "@/lib/origin";
 import { loadOwnProject } from "@/lib/projects/server";
@@ -49,6 +51,8 @@ async function Project({ params }: Pick<PageProps<"/dashboard/projek/[projectId]
 
   const isBooth = project.template.componentKey === BOOTH_TEMPLATE_KEY;
   const strips = isBooth ? await listBoothStrips(projectId) : [];
+  const isJanji = project.template.componentKey === JANJI_TEMPLATE_KEY;
+  const janji = isJanji ? await listJanjiResponses(projectId) : [];
   const opening = project.data.sections.pembuka;
   const receiver = (opening && typeof opening.untuk === "string" && opening.untuk.trim()) || "penerima";
 
@@ -124,6 +128,10 @@ async function Project({ params }: Pick<PageProps<"/dashboard/projek/[projectId]
           receiver={receiver}
           strips={strips.map((st) => ({ ...st, createdLabel: formatDateTimeWib(st.createdAt) }))}
         />
+      ) : null}
+
+      {isJanji ? (
+        <JanjiResponses projectId={project.id} receiver={receiver} items={janji.map((x) => ({ ...x, createdLabel: formatDateTimeWib(x.createdAt) }))} />
       ) : null}
 
       {url ? (
