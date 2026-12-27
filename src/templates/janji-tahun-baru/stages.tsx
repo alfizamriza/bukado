@@ -340,6 +340,23 @@ export function WishStage({ prompt, mode, giftSlug, onSent }: { prompt: string; 
 }
 
 /* ------------------------------------------------------------------ 7. penutup */
+/** Kartu tanda tangan di layar penutup: gambar dikunci di dalam kotak, nama di bawahnya. */
+function Signature({ src, name }: { src: string; name: string }) {
+  return (
+    <figure className="sig">
+      <div className="pad">
+        {src ? (
+          // eslint-disable-next-line @next/next/no-img-element -- gambar Storage pengirim atau data URL lokal dari pad
+          <img src={src} alt={`Tanda tangan ${name}`} />
+        ) : (
+          <span className="name">{name}</span>
+        )}
+      </div>
+      <figcaption>{name}</figcaption>
+    </figure>
+  );
+}
+
 export function ClosingStage({
   senderSign,
   senderName,
@@ -367,22 +384,8 @@ export function ClosingStage({
         <div className="jt-card jt-final jt-fade">
           <p className="jt-kicker">Janji kita untuk 2027</p>
           <div className="sigs">
-            <div>
-              {senderSign ? (
-                // eslint-disable-next-line @next/next/no-img-element -- gambar Storage milik pengirim
-                <img src={senderSign} alt={`Tanda tangan ${senderName}`} />
-              ) : (
-                <span style={{ color: "#2a2018", fontFamily: "var(--t-heading)", fontSize: "1.4rem" }}>{senderName}</span>
-              )}
-            </div>
-            <div>
-              {receiverSign ? (
-                // eslint-disable-next-line @next/next/no-img-element -- data URL lokal dari pad tanda tangan
-                <img src={receiverSign} alt={`Tanda tangan ${to}`} />
-              ) : (
-                <span style={{ color: "#2a2018", fontFamily: "var(--t-heading)", fontSize: "1.4rem" }}>{to}</span>
-              )}
-            </div>
+            <Signature src={senderSign} name={senderName} />
+            <Signature src={receiverSign} name={to} />
           </div>
           {wish ? <p className="wish">“{wish}”</p> : null}
           <p className="jt-head" style={{ fontSize: "clamp(1.5rem,6vw,2.1rem)" }}>

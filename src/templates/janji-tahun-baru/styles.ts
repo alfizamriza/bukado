@@ -71,9 +71,12 @@ export const JT_CSS = `
 .jt-card textarea:focus{border-color:var(--t-primary)}
 .jt-count{font-size:.75rem;opacity:.6;text-align:right;margin-top:.3rem}
 .jt-final{display:grid;gap:1rem;text-align:center}
-.jt-final .sigs{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
-.jt-final .sigs div{aspect-ratio:5/2;border-radius:.8rem;background:#fbf6ec;display:grid;place-items:center;padding:.3rem}
-.jt-final .sigs img{max-width:100%;max-height:100%;object-fit:contain}
+.jt-final .sigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.jt-final .sig{display:grid;gap:.4rem;min-width:0;margin:0}
+.jt-final .sig .pad{position:relative;aspect-ratio:5/2;border-radius:.8rem;background:#fbf6ec;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(90,70,40,.12)}
+.jt-final .sig img{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain}
+.jt-final .sig .name{position:absolute;inset:0;display:grid;place-items:center;padding:0 .4rem;color:#2a2018;font-family:var(--t-heading);font-size:clamp(1.05rem,4.6vw,1.4rem);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jt-final .sig figcaption{font-size:.68rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .jt-final .wish{white-space:pre-wrap;font-style:italic;line-height:1.6;opacity:.9}
 
 /* ---------- navigasi pratinjau ---------- */
