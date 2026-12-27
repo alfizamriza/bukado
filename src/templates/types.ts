@@ -102,7 +102,7 @@ export type FontChoice = {
   body: TemplateFontKey;
 };
 
-export type TemplateFontKey = "playfair" | "greatVibes" | "fredoka" | "caveat" | "nunito" | "lora";
+export type TemplateFontKey = "playfair" | "greatVibes" | "fredoka" | "caveat" | "nunito" | "lora" | "outfit";
 
 /** Nilai satu bagian: `visible` + nilai tiap field. */
 export type SectionValue = { visible: boolean } & Record<string, unknown>;

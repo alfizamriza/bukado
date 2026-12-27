@@ -22,6 +22,7 @@ const FONT_VAR: Record<TemplateFontKey, string> = {
   lora: "--tf-lora",
   fredoka: "--tf-fredoka",
   greatVibes: "--tf-great-vibes",
+  outfit: "--tf-outfit",
 };
 
 /** Warna sampul buku per palet. */

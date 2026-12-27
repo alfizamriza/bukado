@@ -14,6 +14,7 @@ export const janjiTahunBaruSpec: Spec = {
       { id: "emas", label: "Malam emas", colors: { bg: "#0b0707", surface: "#f6ecd9", primary: "#f2c46d", accent: "#ff8a5c", text: "#f6ecd9", muted: "#c9b79f" } },
     ],
     fonts: [
+      { id: "modern", label: "Modern (Outfit)", heading: "outfit", body: "outfit" },
       { id: "elegan", label: "Elegan", heading: "playfair", body: "nunito" },
       { id: "tulisan", label: "Tulisan tangan", heading: "caveat", body: "nunito" },
     ],
@@ -100,7 +101,7 @@ export const janjiTahunBaruSpec: Spec = {
     ],
   },
   sample: {
-    theme: { palette: "malam", font: "elegan", music: null, spotify: null },
+    theme: { palette: "malam", font: "modern", music: null, spotify: null },
     sections: {
       pembuka: { visible: true, untuk: "Nadia", dari: "Dimas", judul: "Happy New Year 2027" },
       surat: {

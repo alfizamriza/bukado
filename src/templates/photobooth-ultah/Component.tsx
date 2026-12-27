@@ -26,6 +26,7 @@ const FONT_VAR: Record<TemplateFontKey, string> = {
   lora: "--tf-lora",
   fredoka: "--tf-fredoka",
   greatVibes: "--tf-great-vibes",
+  outfit: "--tf-outfit",
 };
 
 const STAGE_LABEL: Record<Stage, string> = { pin: "PIN", kaset: "Kaset", peta: "Peta", roda: "Roda", buku: "Buku", booth: "Photobooth", surat: "Surat" };
