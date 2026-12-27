@@ -11,8 +11,8 @@ export default function ContactPage() {
   const c = brand.contact;
   return (
     <LegalPage title="Kontak" intro="Ada pertanyaan, kendala, atau permintaan refund? Hubungi kami." current="/kontak" showUpdated={false}>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl bg-lavender/40 p-5">
+      <div className="fq-block grid gap-4 sm:grid-cols-2">
+        <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-lavender">
           <p className="text-xs font-bold uppercase tracking-wider text-muted">WhatsApp &amp; telepon</p>
           <p className="mt-1 text-2xl font-extrabold text-ink">{c.phone}</p>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -24,7 +24,7 @@ export default function ContactPage() {
             </a>
           </div>
         </div>
-        <div className="rounded-2xl bg-lavender/40 p-5">
+        <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-lavender">
           <p className="text-xs font-bold uppercase tracking-wider text-muted">Lokasi usaha</p>
           <address className="mt-1 not-italic">
             <span className="block text-2xl font-extrabold text-ink">{c.city}</span>

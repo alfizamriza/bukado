@@ -36,6 +36,15 @@ export function LogoMark({ size = 36, className, title }: LogoMarkProps) {
   );
 }
 
+/** Nama brand dalam font tulisan tangan Playwrite NZ Guides (lihat src/lib/fonts.ts). */
+export function Wordmark({ className = "" }: { className?: string }) {
+  return (
+    <span className={`text-[1.3rem] leading-none ${className}`} style={{ fontFamily: "var(--font-wordmark), cursive", paddingBlock: "0.2em" }}>
+      {brand.name}
+    </span>
+  );
+}
+
 type LogoProps = { href?: string; tone?: "light" | "dark"; size?: number };
 
 /** Logo lengkap: ikon + wordmark. */
@@ -43,12 +52,10 @@ export function Logo({ href = "/", tone = "dark", size = 34 }: LogoProps) {
   return (
     <Link
       href={href}
-      className={`inline-flex items-center gap-2.5 font-heading text-2xl font-extrabold tracking-tight ${
-        tone === "light" ? "text-white" : "text-ink"
-      }`}
+      className={`inline-flex items-center gap-2.5 ${tone === "light" ? "text-white" : "text-ink"}`}
     >
       <LogoMark size={size} />
-      {brand.name}
+      <Wordmark />
     </Link>
   );
 }

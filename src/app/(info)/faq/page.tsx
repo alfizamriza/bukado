@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { brand } from "@brand";
-import { LegalPage, waLink } from "@/components/legal/LegalPage";
+import { LegalPage, Section, waLink } from "@/components/legal/LegalPage";
 
 export const metadata: Metadata = {
   title: "FAQ",
@@ -92,21 +92,11 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
 export default function FaqPage() {
   return (
     <LegalPage title="FAQ" intro="Pertanyaan yang paling sering ditanyakan tentang cara kerja, pembayaran, dan masa aktif." current="/faq">
-      <div className="grid gap-3">
-        {FAQ.map((item) => (
-          <details key={item.q} className="group rounded-2xl bg-lavender/30 p-4 open:bg-lavender/50">
-            <summary className="cursor-pointer list-none font-bold text-ink marker:hidden">
-              <span className="flex items-start justify-between gap-3">
-                {item.q}
-                <span aria-hidden="true" className="text-primary transition-transform group-open:rotate-45">
-                  +
-                </span>
-              </span>
-            </summary>
-            <div className="mt-2 leading-relaxed text-muted">{item.a}</div>
-          </details>
-        ))}
-      </div>
+      {FAQ.map((item, i) => (
+        <Section key={item.q} title={item.q} open={i === 0}>
+          <p>{item.a}</p>
+        </Section>
+      ))}
     </LegalPage>
   );
 }

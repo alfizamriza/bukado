@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { TemplateCard } from "@/components/catalog/TemplateCard";
+import { FormaHeading } from "@/components/legal/FormaHeading";
+import { FormaReveal } from "@/components/legal/FormaReveal";
 import { Reveal } from "@/components/motion/Reveal";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -9,18 +11,15 @@ import { filterTemplates, getCatalog } from "@/lib/catalog";
 
 export const metadata: Metadata = {
   title: "Katalog template",
-  description: "Pilih template undangan digital, kartu ucapan, dan hadiah digital. Coba demonya gratis tanpa login.",
+  description:
+    "Pilih template undangan digital, kartu ucapan, dan hadiah digital. Coba demonya gratis tanpa login.",
 };
 
 export default function CatalogPage({ searchParams }: PageProps<"/katalog">) {
   return (
-    <div className="flex min-h-screen flex-col bg-bg">
+    <div className="fq-page flex min-h-screen flex-col">
       <SiteHeader />
-      <section className="bg-primary bg-dots px-4 pb-24 pt-12 text-center text-white">
-        <h1 className="title-shadow text-[clamp(2.4rem,6vw,4rem)] font-extrabold leading-none">Katalog template</h1>
-        <p className="mx-auto mt-3 max-w-xl text-[#E2D7FF]">Semua bisa dicoba gratis. Bayar hanya saat kamu mau memakainya.</p>
-      </section>
-      <main className="mx-auto -mt-16 w-full max-w-6xl flex-1 px-4 pb-20 sm:px-6">
+      <main className="fq-wrap flex-1 pb-20 pt-12 sm:pt-16">
         <Suspense fallback={<CatalogSkeleton />}>
           <CatalogResults searchParams={searchParams} />
         </Suspense>
@@ -30,13 +29,19 @@ export default function CatalogPage({ searchParams }: PageProps<"/katalog">) {
   );
 }
 
-async function CatalogResults({ searchParams }: Pick<PageProps<"/katalog">, "searchParams">) {
+async function CatalogResults({
+  searchParams,
+}: Pick<PageProps<"/katalog">, "searchParams">) {
   const params = await searchParams;
-  const category = typeof params.kategori === "string" ? params.kategori : undefined;
+  const category =
+    typeof params.kategori === "string" ? params.kategori : undefined;
   const query = typeof params.q === "string" ? params.q.slice(0, 80) : "";
   const { categories, templates } = await getCatalog();
   const activeCategory = categories.find((c) => c.slug === category)?.slug;
-  const results = filterTemplates(templates, { category: activeCategory, query });
+  const results = filterTemplates(templates, {
+    category: activeCategory,
+    query,
+  });
 
   const href = (cat?: string) => {
     const sp = new URLSearchParams();
@@ -48,26 +53,62 @@ async function CatalogResults({ searchParams }: Pick<PageProps<"/katalog">, "sea
 
   return (
     <>
-      <div className="card grid gap-4 p-4 sm:p-5">
-        <form action="/katalog" method="get" role="search" className="flex gap-2">
-          {activeCategory ? <input type="hidden" name="kategori" value={activeCategory} /> : null}
-          <label htmlFor="q" className="sr-only">
-            Cari template
-          </label>
-          <input id="q" name="q" type="search" defaultValue={query} placeholder="Cari: pernikahan, ulang tahun, rindu…" className="field" maxLength={80} />
-          <button type="submit" className="btn btn-primary shrink-0">
-            Cari
-          </button>
-        </form>
-        <nav aria-label="Filter kategori" className="flex flex-wrap gap-2">
-          <Chip href={href()} active={!activeCategory} label="Semua" count={templates.length} />
-          {categories.map((c) => (
-            <Chip key={c.id} href={href(c.slug)} active={activeCategory === c.slug} label={c.name} count={c.templateCount} />
-          ))}
-        </nav>
+      <div className="fq-grid">
+        <div>
+          <FormaHeading
+            eyebrow="Katalog template"
+            title="Pilih momenmu."
+            emphasis="Coba dulu, gratis."
+            lead="Semua template bisa dicoba tanpa login. Bayar hanya saat kamu mau memakainya."
+          />
+        </div>
+        <FormaReveal className="card grid gap-4 self-end p-4 sm:p-5">
+          <form
+            action="/katalog"
+            method="get"
+            role="search"
+            className="flex gap-2"
+          >
+            {activeCategory ? (
+              <input type="hidden" name="kategori" value={activeCategory} />
+            ) : null}
+            <label htmlFor="q" className="sr-only">
+              Cari template
+            </label>
+            <input
+              id="q"
+              name="q"
+              type="search"
+              defaultValue={query}
+              placeholder="Cari: pernikahan, ulang tahun, rindu…"
+              className="field"
+              maxLength={80}
+            />
+            <button type="submit" className="btn btn-primary shrink-0">
+              Cari
+            </button>
+          </form>
+          <nav aria-label="Filter kategori" className="flex flex-wrap gap-2">
+            <Chip
+              href={href()}
+              active={!activeCategory}
+              label="Semua"
+              count={templates.length}
+            />
+            {categories.map((c) => (
+              <Chip
+                key={c.id}
+                href={href(c.slug)}
+                active={activeCategory === c.slug}
+                label={c.name}
+                count={c.templateCount}
+              />
+            ))}
+          </nav>
+        </FormaReveal>
       </div>
 
-      <p className="mt-8 text-sm text-muted" aria-live="polite">
+      <p className="mt-10 text-sm text-muted" aria-live="polite">
         {results.length} template{query ? ` untuk “${query}”` : ""}
       </p>
 
@@ -85,7 +126,9 @@ async function CatalogResults({ searchParams }: Pick<PageProps<"/katalog">, "sea
             🔍
           </p>
           <h2 className="text-2xl font-extrabold">Belum ada yang cocok</h2>
-          <p className="text-muted">Coba kata kunci lain atau lihat semua template.</p>
+          <p className="text-muted">
+            Coba kata kunci lain atau lihat semua template.
+          </p>
           <Link href="/katalog" className="btn btn-sun">
             Lihat semua
           </Link>
@@ -95,17 +138,33 @@ async function CatalogResults({ searchParams }: Pick<PageProps<"/katalog">, "sea
   );
 }
 
-function Chip({ href, active, label, count }: { href: string; active: boolean; label: string; count: number }) {
+function Chip({
+  href,
+  active,
+  label,
+  count,
+}: {
+  href: string;
+  active: boolean;
+  label: string;
+  count: number;
+}) {
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
       className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition ${
-        active ? "bg-primary text-white shadow-[0_4px_0_var(--brand-primary-900)]" : "bg-lavender/60 text-ink hover:bg-lavender"
+        active
+          ? "bg-primary text-white shadow-[0_4px_0_var(--brand-primary-900)]"
+          : "bg-lavender/60 text-ink hover:bg-lavender"
       }`}
     >
       {label}
-      <span className={`rounded-full px-2 text-xs ${active ? "bg-white/20" : "bg-white"}`}>{count}</span>
+      <span
+        className={`rounded-full px-2 text-xs ${active ? "bg-white/20" : "bg-white"}`}
+      >
+        {count}
+      </span>
     </Link>
   );
 }

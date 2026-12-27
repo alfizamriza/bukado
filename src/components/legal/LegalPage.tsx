@@ -2,6 +2,9 @@ import Link from "next/link";
 import { brand } from "@brand";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { FormaHeading } from "./FormaHeading";
+import { FormaReveal } from "./FormaReveal";
+import "./forma.css";
 
 /** Tanggal berlaku kebijakan. Ubah setiap kali isi FAQ, refund, atau syarat diubah. */
 export const POLICY_UPDATED = "27 Desember 2026";
@@ -10,13 +13,28 @@ const LINKS = [
   { href: "/faq", label: "FAQ" },
   { href: "/syarat", label: "Syarat & ketentuan" },
   { href: "/refund", label: "Kebijakan refund" },
+  { href: "/privasi", label: "Privasi" },
   { href: "/kontak", label: "Kontak" },
 ] as const;
+
+type InfoHref = (typeof LINKS)[number]["href"];
+
+/** Eyebrow & baris kedua judul (gaya Forma) per halaman. */
+const HEADINGS: Record<InfoHref, { eyebrow: string; emphasis: string }> = {
+  "/faq": { eyebrow: "Sedikit kejelasan", emphasis: "Jawaban yang jelas." },
+  "/syarat": { eyebrow: "Aturan main", emphasis: "Adil untuk semua." },
+  "/refund": { eyebrow: "Jaminan layanan", emphasis: "Kendala? Uang kembali." },
+  "/privasi": { eyebrow: "Data & keamanan", emphasis: "Datamu tetap milikmu." },
+  "/kontak": { eyebrow: "Hubungi kami", emphasis: "Kami siap membantu." },
+};
 
 export const waLink = (text?: string) =>
   `https://wa.me/${brand.contact.phoneIntl}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 
-/** Kerangka halaman informasi publik (FAQ, syarat, refund, kontak). */
+/**
+ * Kerangka halaman informasi publik (FAQ, syarat, refund, privasi, kontak):
+ * intro + menu di kolom kiri (sticky di desktop), isi berupa accordion di kanan.
+ */
 export function LegalPage({
   title,
   intro,
@@ -26,50 +44,45 @@ export function LegalPage({
 }: {
   title: string;
   intro: string;
-  current: (typeof LINKS)[number]["href"];
+  current: InfoHref;
   showUpdated?: boolean;
   children: React.ReactNode;
 }) {
+  const heading = HEADINGS[current];
   return (
-    <div className="flex min-h-screen flex-col bg-bg">
+    <div className="fq-page flex min-h-screen flex-col">
       <SiteHeader />
-      <section className="bg-primary bg-dots px-4 pb-20 pt-12 text-center text-white">
-        <h1 className="title-shadow text-[clamp(2.2rem,6vw,3.6rem)] font-extrabold leading-none">{title}</h1>
-        <p className="mx-auto mt-3 max-w-xl text-[#E2D7FF]">{intro}</p>
-      </section>
-      <main className="mx-auto -mt-12 w-full max-w-3xl flex-1 px-4 pb-20 sm:px-6">
-        <nav aria-label="Halaman informasi" className="mb-4 flex flex-wrap justify-center gap-2">
-          {LINKS.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              aria-current={l.href === current ? "page" : undefined}
-              className={
-                l.href === current
-                  ? "rounded-full bg-ink px-4 py-2 text-sm font-bold text-white"
-                  : "rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink shadow-sm ring-1 ring-lavender hover:bg-lavender/40"
-              }
-            >
-              {l.label}
-            </Link>
-          ))}
-        </nav>
-        <article className="card grid gap-6 p-6 sm:p-9">
-          {children}
-          {showUpdated ? <p className="text-xs text-muted">Terakhir diperbarui: {POLICY_UPDATED}.</p> : null}
-        </article>
+      <main className="flex-1">
+        <section className="fq-section fq-wrap">
+          <div className="fq-grid">
+            <div className="fq-intro">
+              <FormaHeading eyebrow={heading.eyebrow} title={`${title}.`} emphasis={heading.emphasis} lead={intro} />
+              <FormaReveal>
+                <nav aria-label="Halaman informasi" className="fq-nav">
+                  {LINKS.map((l) => (
+                    <Link key={l.href} href={l.href} aria-current={l.href === current ? "page" : undefined}>
+                      {l.label}
+                    </Link>
+                  ))}
+                </nav>
+                {showUpdated ? <p className="fq-updated">Terakhir diperbarui: {POLICY_UPDATED}.</p> : null}
+              </FormaReveal>
+            </div>
+            <FormaReveal className="fq-list">{children}</FormaReveal>
+          </div>
+        </section>
       </main>
       <SiteFooter />
     </div>
   );
 }
 
-/** Satu bagian bernomor/berjudul di dalam halaman kebijakan. */
-export function Section({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
+/** Satu bagian kebijakan, tampil sebagai baris accordion (+/−). */
+export function Section({ id, title, open, children }: { id?: string; title: React.ReactNode; open?: boolean; children: React.ReactNode }) {
   return (
-    <section id={id} className="grid gap-2.5">
-      <h2 className="text-lg font-extrabold text-ink">{title}</h2>
-      <div className="grid gap-2.5 leading-relaxed text-muted">{children}</div>
-    </section>
+    <details id={id} open={open}>
+      <summary>{title}</summary>
+      <div className="fq-answer">{children}</div>
+    </details>
   );
 }

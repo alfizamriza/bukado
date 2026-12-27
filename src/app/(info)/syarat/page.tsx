@@ -17,7 +17,7 @@ export default function TermsPage() {
       intro={`Dengan membuat akun atau membeli template di ${brand.name}, kamu menyetujui ketentuan berikut.`}
       current="/syarat"
     >
-      <Section title="1. Layanan">
+      <Section open title="1. Layanan">
         <p>
           {brand.name} menyediakan template web digital (undangan, kartu ucapan, dan hadiah digital) yang dapat kamu isi sendiri lalu dibagikan lewat link dan kode QR. Layanan
           dijalankan secara online dari {brand.contact.city}, {brand.contact.province}, {brand.contact.country}.

@@ -17,7 +17,7 @@ export default function RefundPage() {
       intro="Produk kami digital dan aktif seketika. Karena itu refund berlaku untuk kendala yang membuat template tidak bisa dipakai."
       current="/refund"
     >
-      <Section title="1. Refund penuh diberikan jika">
+      <Section open title="1. Refund penuh diberikan jika">
         <ul className={ul}>
           <li>Pembayaran berhasil, tetapi template tidak aktif di akunmu dan kami tidak bisa mengaktifkannya dalam 3×24 jam sejak laporan diterima.</li>
           <li>Template mengalami kerusakan teknis dari sisi {brand.name} sehingga tidak bisa diedit atau dibuka, dan tidak dapat kami perbaiki dalam 3×24 jam sejak laporan diterima.</li>

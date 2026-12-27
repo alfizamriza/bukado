@@ -1,0 +1,340 @@
+/*
+ * Gaya halaman informasi (FAQ, syarat, privasi, refund, kontak) dan header katalog.
+ * Port dari ThreeUI SectionFormaAiFaq (sha256:ab402c76…a934): grid dua kolom,
+ * eyebrow bertitik, judul yang muncul per kata, accordion bergaris dengan +/−,
+ * dan reveal saat discroll. Palet gelap & font source diganti token brand dan
+ * font situs (Outfit). Selector diawali .fq- agar tidak bocor.
+ */
+
+.fq-page {
+  --fq-ink: var(--brand-ink);
+  --fq-muted: var(--brand-muted);
+  --fq-accent: var(--brand-accent);
+  --fq-line: color-mix(in srgb, var(--brand-primary) 16%, transparent);
+  --fq-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color: var(--fq-ink);
+  background:
+    radial-gradient(circle at 8% 0%, color-mix(in srgb, var(--brand-lavender) 70%, transparent), transparent 38%),
+    radial-gradient(circle at 100% 30%, color-mix(in srgb, var(--brand-sun) 14%, transparent), transparent 30%),
+    var(--brand-bg);
+}
+
+.fq-page ::selection {
+  background: var(--brand-primary);
+  color: #fff;
+}
+
+.fq-wrap {
+  width: min(1180px, calc(100% - 96px));
+  margin: auto;
+}
+
+.fq-section {
+  padding: 85px 0 95px;
+}
+
+.fq-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 70px;
+  align-items: start;
+}
+
+/* Menu yang bisa digulir horizontal di HP tidak boleh melebarkan kolom grid. */
+.fq-grid > * {
+  min-width: 0;
+}
+
+.fq-intro {
+  position: sticky;
+  top: 104px;
+}
+
+.fq-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--fq-muted);
+  font: 600 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.fq-eyebrow::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--fq-accent);
+}
+
+.fq-title {
+  margin: 21px 0;
+  color: var(--fq-ink);
+  font-size: 46px;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 1.08;
+}
+
+.fq-title em {
+  color: var(--brand-primary);
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.fq-lead {
+  margin: 0;
+  max-width: 420px;
+  color: var(--fq-muted);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+/* Menu antar-halaman informasi, di bawah intro. */
+.fq-nav {
+  display: grid;
+  gap: 2px;
+  margin-top: 30px;
+  padding-top: 18px;
+  border-top: 1px solid var(--fq-line);
+}
+
+.fq-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-radius: 12px;
+  color: var(--fq-muted);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 200ms ease, color 200ms ease;
+}
+
+.fq-nav a::after {
+  content: "→";
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 200ms ease, transform 300ms var(--fq-ease);
+}
+
+.fq-nav a:hover {
+  background: color-mix(in srgb, var(--brand-lavender) 55%, transparent);
+  color: var(--fq-ink);
+}
+
+.fq-nav a:hover::after,
+.fq-nav a[aria-current="page"]::after {
+  opacity: 1;
+  transform: none;
+}
+
+.fq-nav a[aria-current="page"] {
+  background: var(--brand-ink);
+  color: #fff;
+}
+
+.fq-updated {
+  margin-top: 18px;
+  color: var(--fq-muted);
+  font-size: 12px;
+}
+
+/* ---------- Accordion ---------- */
+
+.fq-list > details {
+  border-bottom: 1px solid var(--fq-line);
+}
+
+.fq-list > details:first-of-type {
+  border-top: 1px solid var(--fq-line);
+}
+
+.fq-list summary {
+  position: relative;
+  padding: 23px 40px 23px 0;
+  color: var(--fq-ink);
+  cursor: pointer;
+  font-size: 17px;
+  font-weight: 700;
+  list-style: none;
+  transition: color 200ms ease;
+}
+
+.fq-list summary::-webkit-details-marker {
+  display: none;
+}
+
+.fq-list summary::after {
+  content: "+";
+  position: absolute;
+  top: 17px;
+  right: 0;
+  color: var(--brand-primary);
+  font-size: 26px;
+  font-weight: 400;
+}
+
+.fq-list details[open] summary::after {
+  content: "−";
+}
+
+.fq-list summary:hover {
+  color: var(--brand-primary);
+}
+
+.fq-list summary:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 5px;
+  border-radius: 4px;
+}
+
+.fq-answer {
+  display: grid;
+  gap: 10px;
+  padding: 0 45px 24px 0;
+  color: var(--fq-muted);
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+.fq-answer a {
+  color: var(--brand-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.fq-answer ul,
+.fq-answer ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.fq-answer ul {
+  list-style: disc;
+}
+
+.fq-answer ol {
+  list-style: decimal;
+}
+
+.fq-answer strong,
+.fq-answer b {
+  color: var(--fq-ink);
+}
+
+/* Blok non-accordion di kolom kanan (mis. kartu kontak). */
+.fq-block {
+  margin-bottom: 28px;
+}
+
+/* ---------- Reveal ---------- */
+
+@media (scripting: enabled) {
+  [data-fq-reveal] {
+    opacity: 0;
+    transform: translateY(25px);
+    transition: opacity 0.9s var(--fq-ease), transform 0.9s var(--fq-ease);
+  }
+
+  [data-fq-reveal].visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .fq-split .fq-word {
+    display: inline-block;
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(22px) rotateX(-35deg);
+    transition: transform 0.85s var(--fq-ease), opacity 0.85s, filter 0.85s;
+    transition-delay: calc(var(--word-i) * 45ms);
+  }
+
+  .fq-split.visible .fq-word {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+
+/* ---------- Responsif ---------- */
+
+@media (max-width: 1050px) {
+  .fq-wrap {
+    width: calc(100% - 64px);
+  }
+}
+
+@media (max-width: 760px) {
+  .fq-wrap {
+    width: calc(100% - 40px);
+  }
+
+  .fq-section {
+    padding: 48px 0 70px;
+  }
+
+  .fq-grid {
+    grid-template-columns: 1fr;
+    gap: 33px;
+  }
+
+  .fq-intro {
+    position: static;
+  }
+
+  .fq-title {
+    font-size: 38px;
+  }
+
+  .fq-nav {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    margin-inline: -20px;
+    padding: 16px 20px 4px;
+    scrollbar-width: none;
+  }
+
+  .fq-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .fq-nav a {
+    flex: 0 0 auto;
+    padding: 8px 14px;
+    border: 1px solid var(--fq-line);
+    border-radius: 999px;
+    background: #fff;
+  }
+
+  .fq-nav a::after {
+    display: none;
+  }
+
+  .fq-list summary {
+    padding-block: 20px;
+    font-size: 16px;
+  }
+
+  .fq-answer {
+    padding-right: 10px;
+    font-size: 14.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-fq-reveal],
+  .fq-split .fq-word {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
-import { AdminNav } from "@/components/admin/AdminNav";
-import { SiteHeader } from "@/components/SiteHeader";
+import { AdminShell } from "@/components/admin/AdminNav";
 import { requireAdmin } from "@/lib/auth";
 
 /** Area login: konten bergantung sesi per request, jadi navigasi boleh menunggu server. */
@@ -16,24 +15,24 @@ export const metadata: Metadata = { title: "Admin", robots: { index: false, foll
  */
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
-    <div className="flex min-h-screen flex-col bg-bg">
-      <SiteHeader tone="dark" />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
-        <Suspense fallback={<div className="h-40 animate-pulse rounded-3xl bg-lavender/50" aria-hidden="true" />}>
-          <AdminGate>{children}</AdminGate>
-        </Suspense>
-      </main>
-    </div>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-bg lg:pl-64" aria-hidden="true">
+          <div className="fixed inset-y-0 left-0 hidden w-64 bg-primary-900 lg:block" />
+          <div className="h-16 bg-primary-900 lg:hidden" />
+          <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-10">
+            <div className="h-40 animate-pulse rounded-3xl bg-lavender/50" />
+          </div>
+        </div>
+      }
+    >
+      <AdminGate>{children}</AdminGate>
+    </Suspense>
   );
 }
 
 async function AdminGate({ children }: { children: ReactNode }) {
-  await requireAdmin();
+  const user = await requireAdmin();
   // Menu baru dirender setelah role admin terverifikasi.
-  return (
-    <>
-      <AdminNav />
-      {children}
-    </>
-  );
+  return <AdminShell email={user.email}>{children}</AdminShell>;
 }

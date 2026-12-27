@@ -31,13 +31,22 @@
   }
   body {
     font-family: var(--font-body), system-ui, sans-serif;
+    font-weight: 400;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
+  /* Outfit: judul ExtraBold rapat, isi Regular lega — kontras bobot yang memberi kesan premium. */
   h1,
   h2,
   h3 {
     font-family: var(--font-heading), system-ui, sans-serif;
-    letter-spacing: -0.03em;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+  strong,
+  b {
+    font-weight: 700;
   }
   :focus-visible {
     outline: 3px solid var(--brand-sun);

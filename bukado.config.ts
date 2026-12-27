@@ -53,8 +53,8 @@ export const brand = {
     muted: "#5C5478",
   },
   fonts: {
-    heading: "Bricolage Grotesque",
-    body: "DM Sans",
+    heading: "Outfit",
+    body: "Outfit",
   },
   support: {
     email: "halo@bukado.id",

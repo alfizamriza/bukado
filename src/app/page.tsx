@@ -2,11 +2,9 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { brand } from "@brand";
 import { GiftIntro } from "@/components/brand/GiftIntro";
-import { TemplateCard } from "@/components/catalog/TemplateCard";
+import { TemplateCard, TemplateThumb } from "@/components/catalog/TemplateCard";
 import {
-  CategoryArt,
   CategoryIcon,
-  DoodlePattern,
   EnvelopeArt,
   GiftArt,
   HomeSymbols,
@@ -19,6 +17,7 @@ import {
   Wave,
 } from "@/components/home/art";
 import { CountUp, HomeEffects } from "@/components/home/HomeEffects";
+import { MomentShowcase, type MomentBook } from "@/components/home/MomentShowcase";
 import s from "@/components/home/home.module.css";
 import { Reveal } from "@/components/motion/Reveal";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -32,6 +31,59 @@ const CATEGORY_COPY: Record<string, { emoji: string; meta: string }> = {
   ucapan: { emoji: "🎂", meta: "Ulang tahun · wisuda · terima kasih" },
   hadiah: { emoji: "🎁", meta: "Anniversary · kejutan · rindu" },
 };
+
+/** Isi "buku" per kategori di bagian Momen (MomentShowcase). */
+const MOMENT_COPY: Record<string, { subtitle: string; footer: string; description: string; color: string }> = {
+  undangan: {
+    subtitle: "Kabar bahagia, dibuka dengan anggun",
+    footer: "Pernikahan · Lamaran · Syukuran",
+    description: "Undangan digital dengan cerita, foto, dan musik pilihanmu. Tamu cukup membuka satu link atau scan QR, dari HP mana saja.",
+    color: "var(--brand-accent)",
+  },
+  ucapan: {
+    subtitle: "Kata-kata yang sampai tepat waktu",
+    footer: "Ulang tahun · Wisuda · Terima kasih",
+    description: "Kartu ucapan interaktif untuk momen yang layak dirayakan. Tulis pesanmu, tambahkan foto dan lagu, lalu kirim lewat link.",
+    color: "var(--brand-sun)",
+  },
+  hadiah: {
+    subtitle: "Kejutan kecil yang diingat lama",
+    footer: "Anniversary · Kejutan · Rindu",
+    description: "Kado digital penuh kenangan: foto, surat, dan animasi yang dibuka pelan-pelan oleh orang tersayang.",
+    color: "var(--brand-primary)",
+  },
+};
+
+const ROMAN = ["I", "II", "III"];
+
+function momentBooks(catalog: Catalog | null): MomentBook[] {
+  const categories = catalog?.categories.length ? catalog.categories : FALLBACK_CATEGORIES;
+  const templates = catalog?.templates ?? [];
+  return categories.slice(0, 3).map((cat, i) => {
+    const copy = MOMENT_COPY[cat.slug] ?? { subtitle: cat.description ?? "", footer: CATEGORY_COPY[cat.slug]?.meta ?? "", description: cat.description ?? "", color: "var(--brand-primary)" };
+    const list = templates.filter((t) => t.category.slug === cat.slug);
+    const paid = list.filter((t) => !t.isFree).map((t) => t.effectivePricePerDay);
+    const first = list.find((t) => t.isFeatured) ?? list[0];
+    return {
+      slug: cat.slug,
+      name: cat.name,
+      kicker: `Momen · ${ROMAN[i] ?? i + 1}`,
+      subtitle: copy.subtitle,
+      footer: copy.footer,
+      description: copy.description,
+      color: copy.color,
+      cover: first ? <TemplateThumb template={first} /> : <CategoryIcon kind={cat.slug} />,
+      count: cat.templateCount,
+      priceLabel: paid.length ? `mulai ${formatRupiah(Math.min(...paid))}/hari` : list.length ? "Gratis" : null,
+      templates: list.slice(0, 4).map((t) => ({
+        slug: t.slug,
+        name: t.name,
+        tagline: t.tagline,
+        price: t.isFree ? "Gratis" : `mulai ${formatRupiah(t.effectivePricePerDay)}/hari`,
+      })),
+    };
+  });
+}
 
 const STEPS = [
   { over: "LANGKAH", title: "Pilih 🎁", tag: "01", text: "Undangan, ucapan, atau hadiah. Coba demonya dulu, gratis.", rot: "-4deg" },
@@ -199,42 +251,19 @@ export default async function HomePage() {
 
         {/* ================= MOMEN ================= */}
         <Wave from="var(--brand-primary)" to="var(--brand-primary-800)" />
-        <section className={s.moments} id="momen">
-          <DoodlePattern className={s.pattern} />
-          <Reveal>
-            <h2 className={s.h2}>
+        <MomentShowcase
+          heading={
+            <>
               Ada template untuk <em>tiap</em> momen!
-            </h2>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <p className={s.lead}>
+            </>
+          }
+          lead={
+            <>
               Semua template bisa dicoba tanpa login. <b>Bayar hanya saat mau dipakai.</b>
-            </p>
-          </Reveal>
-
-          <div className={s.circles}>
-            {(catalog?.categories.length ? catalog.categories : FALLBACK_CATEGORIES).map((cat, i) => {
-              const copy = CATEGORY_COPY[cat.slug] ?? { emoji: "✨", meta: cat.description ?? "" };
-              return (
-                <Reveal key={cat.slug} variant="pop" delay={i * 0.15} className={s.circleItem}>
-                  <div className={s.circle}>
-                    <div className={s.circleTitle}>
-                      <span aria-hidden="true">{copy.emoji}</span> {cat.name}
-                    </div>
-                    <div className={s.circleMeta}>{copy.meta}</div>
-                    <div className={s.circleIcon}>
-                      <CategoryIcon kind={cat.slug} />
-                    </div>
-                    <Link className={`btn ${s.circleBtn}`} href={`/katalog?kategori=${cat.slug}`}>
-                      Lihat template <span className={s.count}>{cat.templateCount}</span>
-                    </Link>
-                  </div>
-                  <CategoryArt kind={cat.slug} className={s.circleArt} />
-                </Reveal>
-              );
-            })}
-          </div>
-        </section>
+            </>
+          }
+          books={momentBooks(catalog)}
+        />
 
         {/* ================= UNGGULAN + HARGA ================= */}
         <Wave from="var(--brand-primary-800)" to="var(--brand-bg)" shape="smooth" />
