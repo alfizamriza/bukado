@@ -1,4 +1,7 @@
 import type { TemplateDefinition } from "./types";
+import BenangRestu from "./benang-restu/Component";
+import { benangRestuSpec } from "./benang-restu/spec";
+import BenangRestuThumbnail from "./benang-restu/Thumbnail";
 import BukuKenangan from "./buku-kenangan/Component";
 import { bukuKenanganSpec } from "./buku-kenangan/spec";
 import BukuKenanganThumbnail from "./buku-kenangan/Thumbnail";
@@ -36,6 +39,7 @@ const definitions: TemplateDefinition[] = [
   { ...bukuKenanganSpec, Component: BukuKenangan, Thumbnail: BukuKenanganThumbnail },
   { ...photoboothUltahSpec, Component: PhotoboothUltah, Thumbnail: PhotoboothUltahThumbnail },
   { ...janjiTahunBaruSpec, Component: JanjiTahunBaru, Thumbnail: JanjiTahunBaruThumbnail },
+  { ...benangRestuSpec, Component: BenangRestu, Thumbnail: BenangRestuThumbnail },
 ];
 
 export const templateRegistry: ReadonlyMap<string, TemplateDefinition> = new Map(definitions.map((d) => [d.key, d]));
