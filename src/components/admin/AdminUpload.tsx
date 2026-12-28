@@ -2,8 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
+import { compressImage } from "@/lib/image-compress";
 
-/** Upload file admin ke /api/admin/upload, lalu muat ulang data halaman. */
+/**
+ * Upload file admin ke /api/admin/upload, lalu muat ulang data halaman.
+ * Thumbnail dikompres dulu di browser (1200×1600, WebP kualitas tinggi).
+ */
 export function AdminUpload({
   kind,
   accept,
@@ -32,6 +36,12 @@ export function AdminUpload({
         for (const [k, v] of Object.entries(fields ?? {})) fd.set(k, v);
         setState({ busy: true });
         try {
+          const picked = fd.get("file");
+          if (kind === "thumbnail" && picked instanceof File && picked.size > 0) {
+            // Gagal dikompres (format tak dikenal browser) → kirim asli; server yang memutuskan.
+            const small = await compressImage(picked, { maxWidth: 1200, maxHeight: 1600 }).catch(() => picked);
+            fd.set("file", small, small.name);
+          }
           const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
           const body = (await res.json().catch(() => ({}))) as { error?: string };
           if (!res.ok) return setState({ busy: false, ok: false, msg: body.error ?? "Upload gagal." });

@@ -72,7 +72,8 @@ export async function POST(request: Request, ctx: RouteContext<"/api/projects/[p
     output = await image
       .rotate() // ikuti orientasi EXIF, lalu metadata dibuang oleh encoder
       .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: "inside", withoutEnlargement: true })
-      .webp({ quality: 82 })
+      // effort 6 + smartSubsample: file lebih kecil pada kualitas visual yang sama.
+      .webp({ quality: 86, effort: 6, smartSubsample: true })
       .toBuffer({ resolveWithObject: true });
   } catch {
     return json({ error: "File bukan gambar yang valid." }, 415);

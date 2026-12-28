@@ -69,7 +69,8 @@ export async function POST(request: Request, ctx: { params: Promise<{ slug: stri
     output = await sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: MAX_INPUT_PIXELS, animated: false })
       .rotate()
       .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: "inside", withoutEnlargement: true })
-      .jpeg({ quality: 85 })
+      // mozjpeg: ±10–20% lebih kecil pada kualitas yang sama.
+      .jpeg({ quality: 85, mozjpeg: true })
       .toBuffer({ resolveWithObject: true });
   } catch {
     return json({ error: "File bukan gambar yang valid." }, 400);

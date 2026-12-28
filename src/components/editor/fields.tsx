@@ -192,7 +192,7 @@ function ImageInput({
     setError(null);
     try {
       const form = new FormData();
-      form.append("file", blob, blob.type === "image/png" ? "gambar.png" : "gambar.jpg");
+      form.append("file", blob, `gambar.${blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : "jpg"}`);
       const res = await fetch(uploadUrl, { method: "POST", body: form });
       const body = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (!res.ok || !body.url) throw new Error(body.error ?? "Gagal mengunggah gambar.");

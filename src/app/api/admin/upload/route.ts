@@ -52,7 +52,7 @@ export async function POST(request: Request) {
       const img = sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: 50_000_000 });
       const meta = await img.metadata();
       if (!meta.format || !THUMB_FORMATS.has(meta.format)) return json({ error: "Format gambar tidak didukung (JPG/PNG/WebP/AVIF)." }, 415);
-      out = await img.rotate().resize(1200, 1600, { fit: "inside", withoutEnlargement: true }).webp({ quality: 85 }).toBuffer();
+      out = await img.rotate().resize(1200, 1600, { fit: "inside", withoutEnlargement: true }).webp({ quality: 86, effort: 6, smartSubsample: true }).toBuffer();
     } catch {
       return json({ error: "File bukan gambar yang valid." }, 415);
     }

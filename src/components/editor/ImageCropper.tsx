@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { canvasToBlob } from "@/lib/image-compress";
 
 /** Sisi terpanjang hasil crop (server memperkecil lagi bila perlu). */
 const OUTPUT_EDGE = 1600;
@@ -96,14 +97,11 @@ export function ImageCropper({ file, aspect, onCancel, onDone }: Props) {
     if (!ctx) return setBusy(false);
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-    canvas.toBlob(
-      (blob) => {
-        setBusy(false);
-        if (blob) onDone(blob);
-      },
-      "image/jpeg",
-      0.9,
-    );
+    // WebP kualitas tinggi: lebih kecil dari JPEG 0.9 tanpa beda yang terlihat.
+    canvasToBlob(canvas)
+      .then(onDone)
+      .catch(() => undefined)
+      .finally(() => setBusy(false));
   };
 
   return (
