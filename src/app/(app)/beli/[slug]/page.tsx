@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { TemplateThumb } from "@/components/catalog/TemplateCard";
 import { requireUser } from "@/lib/auth";
 import { getCatalog } from "@/lib/catalog";
-import { isMidtransConfigured } from "@/lib/env.server";
+import { isPaymentConfigured } from "@/lib/env.server";
 import { loadCheckout } from "@/lib/payments/checkout";
 import { UUID_RE } from "@/lib/projects/server";
 import { createClient } from "@/lib/supabase/server";
@@ -140,7 +140,7 @@ async function Buy({
           }}
           packages={data.packages}
           rules={data.rules}
-          paymentReady={isMidtransConfigured()}
+          paymentReady={isPaymentConfigured()}
           extendProjectId={extend?.id}
         />
       )}

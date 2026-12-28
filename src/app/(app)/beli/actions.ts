@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
-import { isMidtransConfigured } from "@/lib/env.server";
+import { isPaymentConfigured } from "@/lib/env.server";
 import { loadCheckout, lookupPromo, type CheckoutData } from "@/lib/payments/checkout";
 import { placeOrder } from "@/lib/payments/orders";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -52,7 +52,7 @@ export async function createOrder(_prev: OrderFormState, formData: FormData): Pr
   });
   if (!parsed.success) return { error: "Pilih paket terlebih dulu." };
   if (formData.get("agree") !== "on") return { error: "Centang \"Saya mengerti\" aturan masa aktif terlebih dulu." };
-  if (!isMidtransConfigured()) return { error: "Pembayaran belum dikonfigurasi. Hubungi admin." };
+  if (!isPaymentConfigured()) return { error: "Pembayaran belum dikonfigurasi. Hubungi admin." };
 
   const data = await loadCheckout(parsed.data.slug);
   if (!data) return { error: "Template tidak ditemukan atau sedang tidak dijual." };

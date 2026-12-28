@@ -100,6 +100,6 @@ function withCookies(redirect: NextResponse, from: NextResponse) {
 export const config = {
   matcher: [
     // Semua path kecuali aset statis, gambar, dan webhook pembayaran.
-    "/((?!_next/static|_next/image|api/midtrans|icon.svg|brand/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|mp3|woff2?)$).*)",
+    "/((?!_next/static|_next/image|api/doku|icon.svg|brand/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|mp3|woff2?)$).*)",
   ],
 };

@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth";
-import { isMidtransConfigured, midtransEnv } from "@/lib/env.server";
+import { isPaymentConfigured } from "@/lib/env.server";
 import { formatDateTimeWib, formatRupiah } from "@/lib/format";
-import { midtransUrls } from "@/lib/midtrans";
 import { isOrderExpired } from "@/lib/payments/order-status";
 import { createClient } from "@/lib/supabase/server";
 import { PaymentPanel } from "./PaymentPanel";
@@ -28,12 +27,12 @@ async function Pay({ params }: Pick<PageProps<"/bayar/[orderCode]">, "params">) 
   const supabase = await createClient();
   const { data: order } = await supabase
     .from("orders")
-    .select("order_code, status, gross_amount, package_name, days, is_lifetime, subtotal, package_discount, promo_discount, snap_token, snap_redirect_url, expires_at, kind, project_id")
+    .select("order_code, status, gross_amount, package_name, days, is_lifetime, subtotal, package_discount, promo_discount, snap_redirect_url, expires_at, kind, project_id")
     .eq("order_code", orderCode)
     .maybeSingle();
   if (!order) notFound();
 
-  const ready = isMidtransConfigured();
+  const ready = isPaymentConfigured();
   const expired = isOrderExpired(order);
 
   return (
@@ -50,11 +49,10 @@ async function Pay({ params }: Pick<PageProps<"/bayar/[orderCode]">, "params">) 
         orderCode={order.order_code}
         initialStatus={order.status}
         initialExpired={expired}
-        snapToken={order.snap_token}
-        redirectUrl={order.snap_redirect_url}
+        paymentUrl={order.snap_redirect_url}
         expiresLabel={formatDateTimeWib(order.expires_at)}
         editorHref={`/editor/${order.project_id}`}
-        snap={ready ? { jsUrl: midtransUrls().snapJs, clientKey: midtransEnv().NEXT_PUBLIC_MIDTRANS_CLIENT_KEY } : null}
+        ready={ready}
       />
 
       <dl className="card grid gap-2 p-5 text-sm">

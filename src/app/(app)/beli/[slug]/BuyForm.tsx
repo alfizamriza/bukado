@@ -236,7 +236,7 @@ export function BuyForm({ slug, template, packages, rules, paymentReady, extendP
         </label>
 
         {state.error ? <Alert tone="error">{state.error}</Alert> : null}
-        {!paymentReady ? <Alert tone="info">Pembayaran belum dikonfigurasi (kunci Midtrans belum diisi).</Alert> : null}
+        {!paymentReady ? <Alert tone="info">Pembayaran belum dikonfigurasi (kunci DOKU belum diisi).</Alert> : null}
 
         <button
           type="submit"
@@ -247,7 +247,7 @@ export function BuyForm({ slug, template, packages, rules, paymentReady, extendP
           {submitting ? "Menyiapkan pembayaran…" : quote ? `Bayar ${formatRupiah(quote.total)}` : "Bayar"}
         </button>
         {!agree ? <p className="-mt-3 text-center text-xs text-muted">Centang &ldquo;Saya mengerti&rdquo; untuk melanjutkan.</p> : null}
-        <p className="-mt-2 text-center text-xs text-muted">Pembayaran aman lewat Midtrans (QRIS, e-wallet, transfer bank, kartu).</p>
+        <p className="-mt-2 text-center text-xs text-muted">Pembayaran aman lewat DOKU (QRIS, e-wallet, virtual account, kartu).</p>
       </aside>
     </form>
   );

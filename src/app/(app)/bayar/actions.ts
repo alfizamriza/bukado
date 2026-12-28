@@ -9,9 +9,9 @@ export type OrderStatusView = { status: OrderStatus; expired: boolean } | null;
 
 /**
  * Status order untuk polling halaman bayar. Dibaca dari DB dengan sesi user
- * (RLS: hanya order miliknya). Status lunas diisi webhook Midtrans; bila order
- * masih pending, server sesekali menanyakan status ke Midtrans sebagai cadangan
- * (lihat reconcileOrder — verifikasi signature & nominal yang sama).
+ * (RLS: hanya order miliknya). Status lunas diisi notifikasi DOKU; bila order
+ * masih pending, server sesekali menanyakan status ke DOKU sebagai cadangan
+ * (lihat reconcileOrder — verifikasi nominal & jalur proses yang sama).
  */
 export async function getOrderStatus(orderCode: string): Promise<OrderStatusView> {
   if (!/^BKD-[0-9]{8}-[A-Z0-9]{6,10}$/.test(orderCode)) return null;

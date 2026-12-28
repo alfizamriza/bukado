@@ -2,7 +2,7 @@
 
 > Scan, buka, senyum. — Platform sewa template undangan digital, kartu ucapan, dan hadiah digital.
 
-Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Supabase (Auth, Database, Storage) · Midtrans Sandbox.
+Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Supabase (Auth, Database, Storage) · DOKU Checkout (Sandbox).
 
 ## Mulai
 

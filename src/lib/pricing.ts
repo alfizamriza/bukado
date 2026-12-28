@@ -8,7 +8,7 @@
  *   total = subtotal − diskon paket − promo   (minimal Rp1.000)
  */
 
-/** Minimal nominal transaksi yang dikirim ke Midtrans. */
+/** Minimal nominal transaksi yang dikirim ke payment gateway. */
 export const MIN_TOTAL = 1000;
 /** Batas teknis durasi custom (100 tahun); paket Selamanya tersedia untuk jangka lebih panjang. */
 export const CUSTOM_DAYS_HARD_MAX = 36_500;
@@ -107,7 +107,7 @@ export function quotePrice(template: PricingTemplate, selection: Selection, rule
       promoError = `Kode ${promo.code} berlaku untuk pembelian minimal Rp ${promo.minAmount.toLocaleString("id-ID")}.`;
     } else {
       const raw = promo.type === "percent" ? pct(afterPackage, promo.value) : promo.value;
-      // Promo tidak boleh membuat total di bawah batas minimal Midtrans.
+      // Promo tidak boleh membuat total di bawah batas minimal pembayaran.
       promoDiscount = Math.max(0, Math.min(raw, afterPackage - MIN_TOTAL));
       appliedPromo = { id: promo.id, code: promo.code };
     }

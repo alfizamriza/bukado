@@ -19,7 +19,7 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   "robots", "sitemap", "manifest", "next", "vercel", "supabase",
   // menyesatkan / umum
   "bukado", "kadolink", "official", "resmi", "support", "help", "login", "logout", "register", "signup",
-  "signin", "account", "akun", "settings", "pengaturan", "billing", "payment", "pembayaran", "midtrans",
+  "signin", "account", "akun", "settings", "pengaturan", "billing", "payment", "pembayaran", "midtrans", "doku",
   "www", "mail", "email", "root", "system", "null", "undefined", "test",
 ]);
 

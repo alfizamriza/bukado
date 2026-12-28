@@ -42,7 +42,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
 
   return (
     <div>
-      <AdminHeader title="Transaksi" desc={`${count ?? 0} transaksi · lunas di halaman ini ${formatRupiah(total)}. Status lunas hanya dari webhook Midtrans terverifikasi.`} />
+      <AdminHeader title="Transaksi" desc={`${count ?? 0} transaksi · lunas di halaman ini ${formatRupiah(total)}. Status lunas hanya dari notifikasi DOKU terverifikasi.`} />
 
       <form className="card mb-4 grid gap-3 p-4 sm:grid-cols-[1fr_auto_auto_auto_auto] sm:items-end" role="search">
         <label className="grid gap-1 text-xs font-bold text-muted">

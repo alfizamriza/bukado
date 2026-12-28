@@ -1,7 +1,7 @@
 import "server-only";
 import type { CurrentUser } from "@/lib/auth";
-import { generateOrderCode } from "@/lib/midtrans-core";
-import { createSnapTransaction, PAYMENT_WINDOW_HOURS } from "@/lib/midtrans";
+import { createCheckoutPayment, PAYMENT_WINDOW_HOURS } from "./doku";
+import { generateOrderCode } from "./doku-core";
 import { getOrigin } from "@/lib/origin";
 import type { Quote } from "@/lib/pricing";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -15,7 +15,7 @@ const MAX_PENDING_PER_HOUR = 5;
 export type PlaceOrderResult = { ok: true; orderCode: string } | { ok: false; error: string };
 
 /**
- * Buat order (dan projek baru bila `projectId` kosong), lalu minta token Snap.
+ * Buat order (dan projek baru bila `projectId` kosong), lalu buat sesi DOKU Checkout.
  * `quote` WAJIB hasil quotePrice() di server — nominal dari browser tidak pernah dipakai.
  */
 export async function placeOrder(params: {
@@ -89,18 +89,19 @@ export async function placeOrder(params: {
     return { ok: false, error: "Gagal membuat pesanan. Coba lagi." };
   }
 
-  const snap = await createSnapTransaction({
+  const checkout = await createCheckoutPayment({
     orderCode,
     grossAmount: quote.total,
     itemName: `${template.name} - ${quote.packageName}`,
-    customer: { firstName: user.fullName || user.email?.split("@")[0] || "Pelanggan", email: user.email },
-    finishUrl: `${await getOrigin()}/bayar/${orderCode}`,
+    customer: { name: user.fullName || user.email?.split("@")[0] || "Pelanggan", email: user.email },
+    returnUrl: `${await getOrigin()}/bayar/${orderCode}`,
   });
-  if (!snap.ok) {
+  if (!checkout.ok) {
     await rollback();
-    return { ok: false, error: snap.error };
+    return { ok: false, error: checkout.error };
   }
 
-  await db.from("orders").update({ snap_token: snap.token, snap_redirect_url: snap.redirectUrl }).eq("id", order.id);
+  // Kolom snap_* dipakai ulang untuk DOKU: token_id & URL halaman bayar.
+  await db.from("orders").update({ snap_token: checkout.tokenId, snap_redirect_url: checkout.paymentUrl }).eq("id", order.id);
   return { ok: true, orderCode };
 }

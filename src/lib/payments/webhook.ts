@@ -1,61 +1,94 @@
 import "server-only";
-import { midtransEnv } from "@/lib/env.server";
-import { decideAction, notificationSchema, parseGrossAmount, verifySignature } from "@/lib/midtrans-core";
+import { dokuEnv } from "@/lib/env.server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { Json, OrderStatus } from "@/lib/supabase/database.types";
+import type { Json } from "@/lib/supabase/database.types";
+import { DOKU_NOTIFICATION_PATH } from "./doku";
+import { decideDokuAction, dokuTimeToIso, notificationSchema, parseDokuAmount, verifyDokuSignature } from "./doku-core";
 
 export type WebhookResult = { status: number; body: { ok: boolean; message: string } };
 
 const reply = (status: number, message: string, ok = status < 300): WebhookResult => ({ status, body: { ok, message } });
 
-/**
- * Proses notifikasi Midtrans. Urutan:
- *   1. validasi bentuk payload
- *   2. verifikasi signature SHA512 (waktu-konstan) — gagal → 401, tidak disimpan
- *   3. order harus ada; nominal harus sama persis dengan order
- *   4. simpan log (unique key menolak duplikat persis)
- *   5. lunas → apply_paid_order() (idempoten); expire/cancel/deny → tandai order
- * Balas 2xx untuk notifikasi valid agar Midtrans berhenti mengirim ulang;
- * 5xx bila DB gagal agar Midtrans mencoba lagi.
- */
-export async function handleMidtransNotification(payload: unknown): Promise<WebhookResult> {
-  const parsed = notificationSchema.safeParse(payload);
-  if (!parsed.success) return reply(400, "Payload tidak valid");
-  const n = parsed.data;
+export type NotificationRequest = {
+  clientId: string | null;
+  requestId: string | null;
+  timestamp: string | null;
+  signature: string | null;
+  rawBody: string;
+};
 
-  const { MIDTRANS_SERVER_KEY, MIDTRANS_SIGNATURE_KEY } = midtransEnv();
-  const keys = MIDTRANS_SIGNATURE_KEY ? [MIDTRANS_SIGNATURE_KEY, MIDTRANS_SERVER_KEY] : [MIDTRANS_SERVER_KEY];
-  if (!keys.some((key) => verifySignature(n, key))) {
-    console.warn("[webhook] signature tidak valid", n.order_id);
+/**
+ * Notifikasi HTTP DOKU (jalur utama penanda lunas). Urutan:
+ *   1. Client-Id harus milik kita; signature HMAC-SHA256 atas header + digest
+ *      body mentah diverifikasi waktu-konstan — gagal → 401, tidak disimpan
+ *   2. lanjut ke processDokuPayment (nominal, log idempoten, apply_paid_order)
+ */
+export async function handleDokuNotification(req: NotificationRequest): Promise<WebhookResult> {
+  const { DOKU_CLIENT_ID, DOKU_SECRET_KEY } = dokuEnv();
+  if (!req.clientId || !req.requestId || !req.timestamp || !req.signature) return reply(400, "Header notifikasi tidak lengkap");
+  if (req.clientId !== DOKU_CLIENT_ID) return reply(401, "Client-Id tidak dikenal");
+
+  const valid = verifyDokuSignature(
+    { clientId: req.clientId, requestId: req.requestId, timestamp: req.timestamp, target: DOKU_NOTIFICATION_PATH, signature: req.signature, rawBody: req.rawBody },
+    DOKU_SECRET_KEY,
+  );
+  if (!valid) {
+    console.warn("[webhook] signature DOKU tidak valid", req.requestId);
     return reply(401, "Signature tidak valid");
   }
 
+  let payload: unknown;
+  try {
+    payload = JSON.parse(req.rawBody);
+  } catch {
+    return reply(400, "JSON tidak valid");
+  }
+  return processDokuPayment(payload, req.requestId);
+}
+
+/**
+ * Proses data transaksi DOKU yang SUDAH terautentikasi — dari notifikasi
+ * bertanda tangan, atau dari Check Status API yang diminta server sendiri
+ * (reconcileOrder). Urutan:
+ *   1. validasi bentuk payload
+ *   2. order harus ada; nominal harus sama persis dengan order
+ *   3. simpan log (unique key menolak duplikat persis)
+ *   4. SUCCESS → apply_paid_order() (idempoten); EXPIRED/TIMEOUT → tandai order
+ * Balas 2xx untuk data valid agar DOKU berhenti mengirim ulang; 5xx bila DB
+ * gagal agar DOKU mencoba lagi.
+ */
+export async function processDokuPayment(payload: unknown, reference: string): Promise<WebhookResult> {
+  const parsed = notificationSchema.safeParse(payload);
+  if (!parsed.success) return reply(400, "Payload tidak valid");
+  const n = parsed.data;
+  const orderCode = n.order.invoice_number;
+  const txStatus = n.transaction.status.toUpperCase();
+  // ID transaksi stabil lintas notifikasi ulang: Request-Id saat checkout dibuat.
+  const transactionId = (n.transaction.original_request_id || reference).slice(0, 128);
+  const channel = n.channel?.id ?? n.service?.id ?? "unknown";
+
   const db = createAdminClient();
-  const { data: order, error: orderErr } = await db
-    .from("orders")
-    .select("id, order_code, gross_amount, status")
-    .eq("order_code", n.order_id)
-    .maybeSingle();
+  const { data: order, error: orderErr } = await db.from("orders").select("id, order_code, gross_amount, status").eq("order_code", orderCode).maybeSingle();
   if (orderErr) {
     console.error("[webhook] gagal membaca order", orderErr.message);
     return reply(500, "Gagal membaca order");
   }
-  // Order tak dikenal (mis. tombol "Test notification" di dashboard Midtrans): akui agar tidak diulang.
+  // Order tak dikenal (mis. simulator / invoice lain): akui agar tidak diulang.
   if (!order) return reply(200, "Order tidak dikenal, diabaikan");
 
-  const amount = parseGrossAmount(n.gross_amount);
+  const amount = parseDokuAmount(n.order.amount);
   const amountValid = amount !== null && amount === order.gross_amount;
 
   const { data: logRow, error: logErr } = await db
     .from("payment_notifications")
     .upsert(
       {
-        order_code: n.order_id,
-        transaction_id: n.transaction_id,
-        transaction_status: n.transaction_status,
-        fraud_status: n.fraud_status ?? null,
-        status_code: n.status_code,
-        gross_amount: n.gross_amount,
+        order_code: orderCode,
+        transaction_id: transactionId,
+        transaction_status: txStatus,
+        fraud_status: null,
+        status_code: channel.slice(0, 64),
+        gross_amount: String(n.order.amount),
         signature_valid: true,
         amount_valid: amountValid,
         raw: n as unknown as Json,
@@ -70,39 +103,31 @@ export async function handleMidtransNotification(payload: unknown): Promise<Webh
   }
 
   if (!amountValid) {
-    console.error("[webhook] nominal tidak cocok", n.order_id, n.gross_amount, order.gross_amount);
+    console.error("[webhook] nominal tidak cocok", orderCode, n.order.amount, order.gross_amount);
     return reply(200, "Nominal tidak cocok, tidak diproses");
   }
 
-  const action = decideAction(n.transaction_status, n.fraud_status);
+  const action = decideDokuAction(txStatus);
 
   if (action === "paid") {
-    const paidAt = n.settlement_time ?? n.transaction_time;
+    const paidAt = dokuTimeToIso(n.transaction.date);
     const { error } = await db.rpc("apply_paid_order", {
-      p_order_code: n.order_id,
-      p_transaction_id: n.transaction_id,
-      p_payment_type: n.payment_type ?? "unknown",
-      ...(paidAt ? { p_paid_at: midtransTimeToIso(paidAt) } : {}),
+      p_order_code: orderCode,
+      p_transaction_id: transactionId,
+      p_payment_type: channel,
+      ...(paidAt ? { p_paid_at: paidAt } : {}),
     });
     if (error) {
       console.error("[webhook] apply_paid_order gagal", error.message);
       return reply(500, "Gagal memproses pembayaran");
     }
-  } else if (action === "expired" || action === "cancelled" || action === "failed") {
-    const status: OrderStatus = action;
+  } else if (action === "expired") {
     // Hanya order yang masih pending; order lunas tidak pernah diturunkan statusnya di sini.
-    const { error } = await db.from("orders").update({ status, midtrans_transaction_id: n.transaction_id }).eq("id", order.id).eq("status", "pending");
+    const { error } = await db.from("orders").update({ status: "expired", midtrans_transaction_id: transactionId }).eq("id", order.id).eq("status", "pending");
     if (error) return reply(500, "Gagal memperbarui order");
   }
 
   if (logRow) await db.from("payment_notifications").update({ processed_at: new Date().toISOString() }).eq("id", logRow.id);
 
   return reply(200, `OK (${action})`);
-}
-
-/** Waktu Midtrans "2026-12-25 19:30:00" (WIB) → ISO UTC. */
-export function midtransTimeToIso(value: string): string {
-  const m = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/.exec(value);
-  if (!m) return new Date().toISOString();
-  return new Date(`${m[1]}T${m[2]}+07:00`).toISOString();
 }

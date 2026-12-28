@@ -20,44 +20,38 @@ export function serverEnv(): ServerEnv {
   return parsed.data;
 }
 
-/** Konfigurasi Midtrans — hanya server. Client key (publik) dibaca terpisah. */
-const midtransSchema = z.object({
-  MIDTRANS_SERVER_KEY: z.string().min(10, "MIDTRANS_SERVER_KEY wajib diisi (Midtrans Dashboard › Settings › Access Keys)"),
-  NEXT_PUBLIC_MIDTRANS_CLIENT_KEY: z.string().min(10, "NEXT_PUBLIC_MIDTRANS_CLIENT_KEY wajib diisi"),
-  /**
-   * Signature Secret Key (Midtrans Dashboard › Access Keys). Dashboard versi baru
-   * menandatangani notifikasi dengan kunci ini; kosong = pakai Server Key (akun lama).
-   */
-  MIDTRANS_SIGNATURE_KEY: z.string().min(10).optional(),
-  MIDTRANS_IS_PRODUCTION: z.enum(["true", "false"]).default("false").transform((v) => v === "true"),
+/** Konfigurasi DOKU Checkout — hanya server (tidak ada kunci publik). */
+const dokuSchema = z.object({
+  DOKU_CLIENT_ID: z.string().min(5, "DOKU_CLIENT_ID wajib diisi (DOKU Back Office › Integration › API Keys)"),
+  DOKU_SECRET_KEY: z.string().min(10, "DOKU_SECRET_KEY wajib diisi (DOKU Back Office › Integration › API Keys)"),
+  DOKU_IS_PRODUCTION: z.enum(["true", "false"]).default("false").transform((v) => v === "true"),
 });
 
-export type MidtransEnv = z.infer<typeof midtransSchema>;
+export type DokuEnv = z.infer<typeof dokuSchema>;
 
-export function midtransEnv(): MidtransEnv {
-  const parsed = midtransSchema.safeParse({
-    MIDTRANS_SERVER_KEY: process.env.MIDTRANS_SERVER_KEY,
-    NEXT_PUBLIC_MIDTRANS_CLIENT_KEY: process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY,
-    MIDTRANS_SIGNATURE_KEY: process.env.MIDTRANS_SIGNATURE_KEY || undefined,
-    MIDTRANS_IS_PRODUCTION: process.env.MIDTRANS_IS_PRODUCTION || undefined,
+export function dokuEnv(): DokuEnv {
+  const parsed = dokuSchema.safeParse({
+    DOKU_CLIENT_ID: process.env.DOKU_CLIENT_ID?.trim(),
+    DOKU_SECRET_KEY: process.env.DOKU_SECRET_KEY?.trim(),
+    DOKU_IS_PRODUCTION: process.env.DOKU_IS_PRODUCTION || undefined,
   });
   if (!parsed.success) {
-    throw new MidtransConfigError(parsed.error.issues.map((i) => i.message).join("; "));
+    throw new PaymentConfigError(parsed.error.issues.map((i) => i.message).join("; "));
   }
   return parsed.data;
 }
 
-/** Dilempar bila kunci Midtrans belum diisi — UI menampilkan pesan ramah. */
-export class MidtransConfigError extends Error {
+/** Dilempar bila kunci DOKU belum diisi — UI menampilkan pesan ramah. */
+export class PaymentConfigError extends Error {
   constructor(message: string) {
-    super(`Konfigurasi Midtrans belum lengkap: ${message}`);
-    this.name = "MidtransConfigError";
+    super(`Konfigurasi DOKU belum lengkap: ${message}`);
+    this.name = "PaymentConfigError";
   }
 }
 
-export function isMidtransConfigured(): boolean {
+export function isPaymentConfigured(): boolean {
   try {
-    midtransEnv();
+    dokuEnv();
     return true;
   } catch {
     return false;
