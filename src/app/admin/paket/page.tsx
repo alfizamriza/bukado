@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AdminForm } from "@/components/admin/AdminForm";
+import { SortableList } from "@/components/admin/SortableList";
 import { AdminHeader, Pill } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/auth";
 import type { PackageRow } from "@/lib/supabase/database.types";
@@ -8,7 +9,7 @@ import { deletePackage, saveCustomRules, savePackage } from "../_actions/pricing
 
 export const metadata: Metadata = { title: "Paket · Admin" };
 
-function PackageFields({ p }: { p?: PackageRow }) {
+function PackageFields({ p, nextOrder = 0 }: { p?: PackageRow; nextOrder?: number }) {
   return (
     <>
       {p ? <input type="hidden" name="id" value={p.id} /> : null}
@@ -28,10 +29,8 @@ function PackageFields({ p }: { p?: PackageRow }) {
         Diskon paket (%)
         <input name="discount_percent" type="number" min={0} max={90} defaultValue={p?.discount_percent ?? 0} className="field" />
       </label>
-      <label className="grid gap-1 text-xs font-bold text-muted">
-        Urutan
-        <input name="sort_order" type="number" defaultValue={p?.sort_order ?? 0} className="field" />
-      </label>
+      {/* Urutan diatur dengan seret di daftar; nilai lama dipertahankan saat edit. */}
+      <input type="hidden" name="sort_order" value={p?.sort_order ?? nextOrder} />
       <div className="flex flex-wrap items-end gap-4 pb-2">
         <label className="flex items-center gap-2 text-sm font-bold">
           <input type="checkbox" name="is_lifetime" defaultChecked={p?.is_lifetime} className="h-4 w-4 accent-primary" /> Selamanya
@@ -55,32 +54,39 @@ export default async function AdminPackagesPage() {
   return (
     <div className="grid gap-4">
       <AdminHeader title="Paket" desc="Harga paket = hari × harga per hari template − diskon paket. Harga Selamanya diatur per template." />
-      {(packages ?? []).map((p) => (
-        <section key={p.id} className="card p-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="font-heading text-lg font-extrabold">{p.name}</h2>
-            <span className="text-sm text-muted">{p.is_lifetime ? "Selamanya" : `${p.duration_days} hari`}</span>
-            {p.discount_percent ? <Pill className="bg-sun/40 text-ink">−{p.discount_percent}%</Pill> : null}
-            {p.is_active ? <Pill className="bg-emerald-100 text-emerald-900">Aktif</Pill> : <Pill>Nonaktif</Pill>}
-          </div>
-          <details className="mt-2">
-            <summary className="cursor-pointer text-sm font-bold text-primary">Edit</summary>
-            <div className="mt-3 grid gap-3">
-              <AdminForm action={savePackage} className="grid gap-3 sm:grid-cols-3">
-                <PackageFields p={p} />
-              </AdminForm>
-              <AdminForm action={deletePackage} submit="Hapus paket" buttonClass="btn btn-ghost px-3 py-1.5 text-sm text-accent-600" confirm={`Hapus paket "${p.name}"? Riwayat order tetap menyimpan nama paket.`}>
-                <input type="hidden" name="id" value={p.id} />
-              </AdminForm>
-            </div>
-          </details>
-        </section>
-      ))}
+      <SortableList
+        table="packages"
+        items={(packages ?? []).map((p) => ({
+          id: p.id,
+          label: p.name,
+          content: (
+              <section className="card p-4">
+                <div className="flex flex-wrap items-center gap-2 pr-12">
+                  <h2 className="font-heading text-lg font-extrabold">{p.name}</h2>
+                  <span className="text-sm text-muted">{p.is_lifetime ? "Selamanya" : `${p.duration_days} hari`}</span>
+                  {p.discount_percent ? <Pill className="bg-sun/40 text-ink">−{p.discount_percent}%</Pill> : null}
+                  {p.is_active ? <Pill className="bg-emerald-100 text-emerald-900">Aktif</Pill> : <Pill>Nonaktif</Pill>}
+                </div>
+                <details className="mt-2">
+                  <summary className="cursor-pointer text-sm font-bold text-primary">Edit</summary>
+                  <div className="mt-3 grid gap-3">
+                    <AdminForm action={savePackage} className="grid gap-3 sm:grid-cols-3">
+                      <PackageFields p={p} />
+                    </AdminForm>
+                    <AdminForm action={deletePackage} submit="Hapus paket" buttonClass="btn btn-ghost px-3 py-1.5 text-sm text-accent-600" confirm={`Hapus paket "${p.name}"? Riwayat order tetap menyimpan nama paket.`}>
+                      <input type="hidden" name="id" value={p.id} />
+                    </AdminForm>
+                  </div>
+                </details>
+              </section>
+          ),
+        }))}
+      />
 
       <section className="card p-4">
         <h2 className="mb-3 font-heading text-lg font-extrabold">Tambah paket</h2>
         <AdminForm action={savePackage} submit="Tambah" resetOnSuccess className="grid gap-3 sm:grid-cols-3">
-          <PackageFields />
+          <PackageFields nextOrder={Math.max(0, ...(packages ?? []).map((p) => p.sort_order)) + 1} />
         </AdminForm>
       </section>
 
