@@ -2,6 +2,7 @@
 
 import { useFormStatus } from "react-dom";
 import type { InputHTMLAttributes, ReactNode } from "react";
+import { LoadingButton } from "@/components/ui/LoadingButton";
 
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
@@ -52,9 +53,9 @@ export function SubmitButton({
 }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" className={className} disabled={pending || disabled} aria-busy={pending}>
-      {pending ? pendingText : children}
-    </button>
+    <LoadingButton type="submit" className={className} pending={pending} pendingText={pendingText} disabled={disabled}>
+      {children}
+    </LoadingButton>
   );
 }
 

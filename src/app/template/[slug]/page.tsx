@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { PriceTag, TemplateThumb } from "@/components/catalog/TemplateCard";
 import { Reveal } from "@/components/motion/Reveal";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -22,7 +23,7 @@ export default function TemplateDetailPage({ params }: PageProps<"/template/[slu
     <div className="meja flex min-h-screen flex-col overflow-x-clip">
       <SiteHeader />
       <main className="flex-1">
-        <Suspense fallback={<div className="mx-auto my-16 h-96 max-w-5xl animate-pulse rounded-3xl bg-bg/20" aria-hidden="true" />}>
+        <Suspense fallback={<Skeleton dark className="mx-auto my-16 h-96 max-w-5xl rounded-3xl" />}>
           <Detail params={params} />
         </Suspense>
       </main>

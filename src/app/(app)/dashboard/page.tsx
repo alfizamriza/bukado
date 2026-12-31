@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { CardsSkeleton } from "@/components/ui/Skeleton";
 import { LogoMark } from "@/components/brand/Logo";
 import { Alert } from "@/components/ui/form";
 import { requireUser } from "@/lib/auth";
@@ -12,7 +13,7 @@ export const metadata: Metadata = { title: "Dashboard" };
 
 export default function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   return (
-    <Suspense fallback={<div className="h-40 animate-pulse rounded-3xl bg-lavender/50" aria-hidden="true" />}>
+    <Suspense fallback={<CardsSkeleton title={false} />}>
       <Dashboard searchParams={searchParams} />
     </Suspense>
   );
@@ -48,7 +49,7 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/dashboard">, "search
         </div>
       </section>
 
-      <Suspense fallback={<div className="h-40 animate-pulse rounded-3xl bg-lavender/50" aria-hidden="true" />}>
+      <Suspense fallback={<CardsSkeleton title={false} />}>
         <ProjectList />
       </Suspense>
     </div>

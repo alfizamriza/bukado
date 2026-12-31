@@ -1,3 +1,5 @@
+import { Skeleton } from "@/components/ui/Skeleton";
+
 /** Potongan UI bersama halaman auth. */
 export function Divider() {
   return (
@@ -11,12 +13,12 @@ export function Divider() {
 
 export function FormSkeleton() {
   return (
-    <div className="grid animate-pulse gap-4" aria-hidden="true">
-      <div className="h-12 rounded-full bg-lavender/60" />
-      <div className="h-4 rounded bg-lavender/40" />
-      <div className="h-12 rounded-2xl bg-lavender/40" />
-      <div className="h-12 rounded-2xl bg-lavender/40" />
-      <div className="h-12 rounded-full bg-lavender/60" />
+    <div className="grid gap-4" aria-hidden="true">
+      <Skeleton className="h-12 rounded-full" />
+      <Skeleton className="h-4 rounded" />
+      <Skeleton className="h-12 rounded-2xl" />
+      <Skeleton className="h-12 rounded-2xl" />
+      <Skeleton className="h-12 rounded-full" />
     </div>
   );
 }

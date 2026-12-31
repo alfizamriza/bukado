@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { Logo } from "@/components/brand/Logo";
 import { signOut } from "@/app/(auth)/actions";
 import { getCurrentUser } from "@/lib/auth";
@@ -25,7 +26,7 @@ export function SiteHeader({ tone = "light" }: { tone?: "light" | "dark" }) {
           </Link>
         </nav>
         <div className="ml-auto flex items-center gap-2">
-          <Suspense fallback={<div className="h-10 w-40 animate-pulse rounded-full bg-white/20" aria-hidden="true" />}>
+          <Suspense fallback={<Skeleton dark={!isLight} className="h-10 w-40 rounded-full" />}>
             <UserNav isLight={isLight} />
           </Suspense>
         </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import { LoadingButton } from "@/components/ui/LoadingButton";
 import { formatCoords, parseCoords } from "@/lib/coords";
 import { emptyItem } from "@/templates/editor-model";
 import type { Field, ListField, ScalarField } from "@/templates/types";
@@ -220,13 +221,13 @@ function ImageInput({
       <div className="grid gap-1">
         <div className="flex flex-wrap gap-2">
           {draw ? (
-            <button type="button" id={id} className="btn btn-outline px-3 py-1.5 text-sm" disabled={uploading} onClick={() => setDrawOpen(true)}>
-              {uploading ? "Mengunggah…" : value ? "Gambar ulang" : "✍️ Gambar"}
-            </button>
+            <LoadingButton id={id} className="btn btn-outline px-3 py-1.5 text-sm" pending={uploading} pendingText="Mengunggah…" onClick={() => setDrawOpen(true)}>
+              {value ? "Gambar ulang" : "✍️ Gambar"}
+            </LoadingButton>
           ) : (
-            <button type="button" id={id} className="btn btn-outline px-3 py-1.5 text-sm" disabled={uploading} onClick={() => fileRef.current?.click()}>
-              {uploading ? "Mengunggah…" : value ? "Ganti" : "Unggah"}
-            </button>
+            <LoadingButton id={id} className="btn btn-outline px-3 py-1.5 text-sm" pending={uploading} pendingText="Mengunggah…" onClick={() => fileRef.current?.click()}>
+              {value ? "Ganti" : "Unggah"}
+            </LoadingButton>
           )}
           {camera ? (
             <button type="button" className="btn btn-outline px-3 py-1.5 text-sm" disabled={uploading} onClick={() => setCameraOpen(true)}>

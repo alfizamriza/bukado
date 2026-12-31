@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { CSSProperties } from "react";
 import { brand, siteUrl } from "@brand";
+import { Toaster } from "@/components/ui/Toaster";
 import { introSeenScript } from "@/components/brand/intro-script";
 import { fontVariables } from "@/lib/fonts";
 import "./globals.css";
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
         </noscript>
         {children}
+        <Toaster />
       </body>
     </html>
   );

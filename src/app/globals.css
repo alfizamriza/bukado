@@ -141,6 +141,141 @@
     color: var(--brand-bg);
   }
 
+  .btn[aria-busy="true"]:disabled {
+    opacity: 1;
+    cursor: progress;
+  }
+  .spinner {
+    flex: none;
+    width: 1em;
+    height: 1em;
+    border: 0.15em solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spinner 0.7s linear infinite;
+  }
+
+  /* Centang yang tergambar dari kiri ke kanan. */
+  .tick path {
+    stroke-dasharray: 1;
+    animation: tick 0.35s 0.05s ease-out both;
+  }
+
+  /* Tombol salin: "Salin" dan "✓ Tersalin" bertukar tempat tanpa mengubah lebar. */
+  .copy-button {
+    display: inline-grid;
+    flex: none;
+  }
+  .copy-button > span:not(.sr-only) {
+    display: inline-flex;
+    grid-area: 1 / 1;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    transition:
+      opacity 0.2s,
+      transform 0.25s var(--ease-pop);
+  }
+  .copy-button > span[aria-hidden="true"] {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+
+  /* ---------- Kerangka saat memuat ---------- */
+  .skeleton {
+    --glow: rgb(255 255 255 / 0.65);
+    position: relative;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--brand-lavender) 60%, transparent);
+  }
+  .skeleton-dark {
+    --glow: rgb(240 222 200 / 0.14);
+    background: color-mix(in srgb, var(--brand-bg) 12%, transparent);
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 20%, var(--glow) 50%, transparent 80%);
+    transform: translateX(-100%);
+    animation: shimmer 1.5s ease-in-out infinite;
+  }
+
+  /* ---------- Toast ---------- */
+  .toaster {
+    position: fixed;
+    inset: auto 0 1rem;
+    display: grid;
+    gap: 0.6rem;
+    justify-items: center;
+    width: auto;
+    margin: 0;
+    padding: 0 1rem;
+    border: 0;
+    overflow: visible;
+    background: none;
+    pointer-events: none;
+  }
+  .toast {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: min(26rem, 100%);
+    padding: 0.7rem 0.6rem 0.7rem 0.9rem;
+    border: 2px solid var(--brand-primary-900);
+    border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+    background: var(--brand-paper);
+    color: var(--brand-ink);
+    font-size: 0.95rem;
+    line-height: 1.35;
+    box-shadow: 0 12px 30px rgb(0 0 0 / 0.28);
+    pointer-events: auto;
+    animation: toast-in 0.35s var(--ease-pop) both;
+  }
+  .toast[data-leaving] {
+    animation: toast-out 0.22s ease-in both;
+  }
+  .toast[data-tone="error"] {
+    border-color: var(--brand-primary);
+  }
+  .toast-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--brand-primary-900);
+    color: #fff;
+    font-weight: 700;
+  }
+  .toast[data-tone="success"] .toast-mark {
+    background: #047857;
+  }
+  .toast[data-tone="error"] .toast-mark {
+    background: var(--brand-primary);
+  }
+  .toast button {
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    color: var(--brand-muted);
+    font-size: 1.3rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .toast button:hover {
+    background: var(--brand-lavender);
+  }
+  @media (min-width: 640px) {
+    .toaster {
+      inset: auto 1.5rem 1.5rem auto;
+      justify-items: end;
+      padding: 0;
+    }
+  }
+
   .card {
     background: var(--brand-paper);
     border-radius: 1.1rem;
@@ -266,6 +401,37 @@
     margin-left: -39px;
     background: color-mix(in srgb, var(--brand-sun) 85%, transparent);
     transform: rotate(var(--tape, -3deg));
+  }
+}
+
+@keyframes spinner {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes tick {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem) rotate(-2deg);
+  }
+}
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.96);
   }
 }
 
