@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { GoogleButton } from "../GoogleButton";
 import { LoginForm } from "./LoginForm";
-import { Divider, FormSkeleton } from "../parts";
+import { DemoNotice, Divider, FormSkeleton } from "../parts";
 import { safeNextPath } from "@/lib/safe-redirect";
 
 export const metadata: Metadata = { title: "Masuk" };
@@ -36,6 +36,7 @@ async function LoginContent({ searchParams }: Pick<PageProps<"/masuk">, "searchP
 
   return (
     <>
+      <DemoNotice next={next} />
       <GoogleButton next={next} />
       <Divider />
       <LoginForm next={next} initialError={errorKey ? ERRORS[errorKey] : undefined} />

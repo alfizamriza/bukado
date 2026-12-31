@@ -101,7 +101,7 @@ export default async function HomePage() {
         <section className={s.section} id="momen">
           <Reveal variant="left">
             <h2 className={s.h2}>Ada template untuk tiap momen</h2>
-            <p className={s.lead}>Semua template bisa dicoba tanpa login. Bayar hanya saat mau dipakai.</p>
+            <p className={s.lead}>Cukup masuk untuk mencoba semua demo. Bayar hanya saat mau dipakai.</p>
           </Reveal>
           {catalog?.categories.length ? (
             <nav aria-label="Pilih momen" className={s.moments}>
@@ -140,7 +140,7 @@ export default async function HomePage() {
             <div className={s.price} data-spotlight>
               <h2 className={`${s.h2} ${s.red}`}>{cheapestDay !== null ? `Mulai ${formatRupiah(cheapestDay)} per hari` : "Bayar sesuai kebutuhan"}</h2>
               <PriceChecklist
-                rows={["Coba semua demo tanpa login", `Paket 7 hari, 30 hari, 1 tahun, atau Selamanya${lifetimeText}`, "Link & QR tetap sama saat diperpanjang"]}
+                rows={["Coba semua demo gratis", `Paket 7 hari, 30 hari, 1 tahun, atau Selamanya${lifetimeText}`, "Link & QR tetap sama saat diperpanjang"]}
               />
               <div className={s.priceMore}>
                 <Link href="/katalog" className="btn btn-primary">

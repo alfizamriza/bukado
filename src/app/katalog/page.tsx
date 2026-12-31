@@ -14,7 +14,7 @@ import { searchTemplates } from "@/lib/catalog-search";
 export const metadata: Metadata = {
   title: "Katalog template",
   description:
-    "Pilih template undangan digital, kartu ucapan, dan hadiah digital. Coba demonya gratis tanpa login.",
+    "Pilih template undangan digital, kartu ucapan, dan hadiah digital. Coba demonya gratis dengan akun Bukado.",
 };
 
 const CARD_GRID =
@@ -71,8 +71,8 @@ async function CatalogResults({
               <span className="font-hand tracking-normal">Coba dulu, gratis.</span>
             </h1>
             <p className="mt-3 max-w-[52ch]">
-              Semua template bisa dicoba tanpa login. Bayar hanya saat kamu mau
-              memakainya.
+              Cukup masuk untuk mencoba semua demo. Bayar hanya saat kamu mau
+              memakai templatenya.
             </p>
           </div>
           <CatalogSearch

@@ -23,7 +23,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
         <Link href="/katalog" className={a}>
           katalog
         </Link>{" "}
-        punya demo gratis tanpa login.
+        punya demo gratis. Masuk atau daftar akun dulu untuk membukanya.
       </>
     ),
   },

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { GoogleButton } from "../GoogleButton";
-import { Divider, FormSkeleton } from "../parts";
+import { DemoNotice, Divider, FormSkeleton } from "../parts";
 import { SignupForm } from "./SignupForm";
 import { safeNextPath } from "@/lib/safe-redirect";
 
@@ -38,6 +38,7 @@ async function SignupContent({ searchParams }: Pick<PageProps<"/daftar">, "searc
   const loginHref = next === "/dashboard" ? "/masuk" : `/masuk?next=${encodeURIComponent(next)}`;
   return (
     <>
+      <DemoNotice next={next} />
       <GoogleButton next={next} label="Daftar dengan Google" />
       <Divider />
       <SignupForm next={next} />

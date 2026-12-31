@@ -1,3 +1,4 @@
+import { Alert } from "@/components/ui/form";
 import { Skeleton } from "@/components/ui/Skeleton";
 
 /** Potongan UI bersama halaman auth. */
@@ -9,6 +10,12 @@ export function Divider() {
       <span className="h-0.5 flex-1 rounded bg-lavender" />
     </div>
   );
+}
+
+/** Penjelasan saat pengunjung diarahkan ke sini dari tombol "Lihat demo". */
+export function DemoNotice({ next }: { next: string }) {
+  if (!next.startsWith("/demo/")) return null;
+  return <Alert tone="info">Masuk atau daftar dulu untuk melihat demo. Gratis, dan kamu langsung diantar ke demonya.</Alert>;
 }
 
 export function FormSkeleton() {
