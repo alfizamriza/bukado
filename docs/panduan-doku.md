@@ -1,8 +1,9 @@
 # Panduan DOKU Checkout (Sandbox → Produksi)
 
-Bukado memakai **DOKU Checkout**: server membuat sesi pembayaran, pembeli diarahkan
-ke halaman bayar DOKU (QRIS, e-wallet, virtual account, kartu), lalu kembali ke
-`/bayar/<kode-order>`.
+Bukado memakai **DOKU Checkout**: server membuat sesi pembayaran, lalu form
+DOKU (QRIS, e-wallet, virtual account, kartu) tampil di dalam halaman kita,
+`/bayar/<kode-order>`. Tautan "Buka di halaman DOKU" di bawah form adalah cadangan
+bila form tidak muncul.
 
 ## 1. Ambil kunci Sandbox
 
@@ -41,10 +42,10 @@ DOKU **Check Status API** (request bertanda tangan dari server).
 
 ## 3. Uji pembayaran Sandbox
 
-1. Beli template di Bukado, klik **Bayar sekarang**.
-2. Pilih metode di halaman DOKU, lalu bayar memakai simulator:
+1. Beli template di Bukado. Form DOKU langsung tampil di halaman bayar.
+2. Pilih metode di form itu, lalu bayar memakai simulator:
    <https://sandbox.doku.com/integration/simulator/>.
-3. Kembali ke Bukado: status berubah menjadi **lunas** setelah notifikasi masuk.
+3. Tetap di halaman bayar: status berubah menjadi **lunas** setelah notifikasi masuk.
 4. Cek log di **Admin → Transaksi** dan Back Office → Integration → HTTP Notification
    (bisa kirim ulang notifikasi dari sana).
 

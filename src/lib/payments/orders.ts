@@ -94,7 +94,7 @@ export async function placeOrder(params: {
     grossAmount: quote.total,
     itemName: `${template.name} - ${quote.packageName}`,
     customer: { name: user.fullName || user.email?.split("@")[0] || "Pelanggan", email: user.email },
-    returnUrl: `${await getOrigin()}/bayar/${orderCode}`,
+    returnUrl: `${await getOrigin()}/api/bayar/kembali/${orderCode}`,
   });
   if (!checkout.ok) {
     await rollback();

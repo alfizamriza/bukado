@@ -56,7 +56,8 @@ export async function createCheckoutPayment(req: CheckoutRequest): Promise<Check
       callback_url: req.returnUrl,
       callback_url_result: req.returnUrl,
       language: "ID",
-      auto_redirect: true,
+      // Form tampil di iframe halaman bayar kita; halaman itu sendiri yang memantau status.
+      auto_redirect: false,
       line_items: [{ id: req.orderCode, name: req.itemName.slice(0, 255), price: req.grossAmount, quantity: 1 }],
     },
     payment: { payment_due_date: PAYMENT_WINDOW_HOURS * 60 },
