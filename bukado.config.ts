@@ -37,24 +37,35 @@ export const brand = {
     /** Ikon kotak kado + pita (juga dipakai sebagai favicon: src/app/icon.svg). */
     icon: "/brand/logo.svg",
   },
-  /** Palet Opsi B — Lavender Kado. */
+  /**
+   * Palet Meja Kado: kertas surat dan tinta merah bata di atas meja arang.
+   * Halaman publik memakai latar arang (primary-900), area akun memakai kertas (bg).
+   */
   colors: {
-    primary: "#6D3FD6",
-    "primary-600": "#5A2FC0",
-    "primary-800": "#3B2397",
-    "primary-900": "#2A1873",
-    accent: "#FF5FA2",
-    "accent-600": "#E8448A",
-    sun: "#FFB547",
-    "sun-600": "#F29A1F",
-    bg: "#FBF7FF",
-    lavender: "#E2D7FF",
-    ink: "#1E1833",
-    muted: "#5C5478",
+    primary: "#CC4836",
+    /** Merah lebih gelap untuk teks kecil di atas kertas (kontras AA). */
+    "primary-600": "#A33322",
+    "primary-800": "#2E2B29",
+    /** Arang: latar halaman publik. */
+    "primary-900": "#1E1E1E",
+    accent: "#E8937E",
+    "accent-600": "#A33322",
+    /** Kertas kraft. */
+    sun: "#D2B49C",
+    "sun-600": "#A98468",
+    /** Kertas surat. */
+    bg: "#F0DEC8",
+    /** Kertas terang untuk kartu dan polaroid. */
+    paper: "#FBF5EC",
+    /** Garis dan latar lembut di atas kertas (dulu ungu lavender, sekarang cokelat muda). */
+    lavender: "#DFC7AC",
+    ink: "#2A211C",
+    muted: "#65554A",
   },
   fonts: {
-    heading: "Outfit",
+    heading: "Instrument Serif",
     body: "Outfit",
+    hand: "Patrick Hand",
   },
   support: {
     email: "halo@bukado.id",

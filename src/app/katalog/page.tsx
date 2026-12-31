@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CatalogSearch } from "@/components/catalog/CatalogSearch";
-import { CompactTemplateCard } from "@/components/catalog/TemplateCard";
-import { FormaHeading } from "@/components/legal/FormaHeading";
-import { FormaReveal } from "@/components/legal/FormaReveal";
+import { TemplateCard } from "@/components/catalog/TemplateCard";
+import { Illustration } from "@/components/meja/Doodle";
 import { Reveal } from "@/components/motion/Reveal";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -18,13 +17,13 @@ export const metadata: Metadata = {
 };
 
 const CARD_GRID =
-  "grid gap-x-5 gap-y-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4";
+  "grid grid-cols-2 gap-x-3.5 gap-y-9 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4";
 
 export default function CatalogPage({ searchParams }: PageProps<"/katalog">) {
   return (
-    <div className="fq-page flex min-h-screen flex-col">
+    <div className="meja flex min-h-screen flex-col">
       <SiteHeader />
-      <main className="fq-wrap flex-1 pb-[72px] pt-11">
+      <main className="mx-auto w-full max-w-[1112px] flex-1 px-4 pb-20 pt-3 sm:pt-5">
         <Suspense fallback={<CatalogSkeleton />}>
           <CatalogResults searchParams={searchParams} />
         </Suspense>
@@ -62,17 +61,19 @@ async function CatalogResults({
 
   return (
     <>
-      <div className="grid items-end gap-6 lg:grid-cols-[minmax(0,1fr)_440px] lg:gap-12">
-        <div>
-          <FormaHeading
-            compact
-            eyebrow="Katalog template"
-            title="Pilih momenmu."
-            emphasis="Coba dulu, gratis."
-            lead="Semua template bisa dicoba tanpa login. Bayar hanya saat kamu mau memakainya."
-          />
-        </div>
-        <FormaReveal className="relative z-20">
+      <div className="sheet">
+        <div className="paper-grid grid items-end gap-6 rounded-[22px] px-5 py-8 sm:px-11 sm:pb-9 sm:pt-11 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-9">
+          <div>
+            <h1 className="text-[44px] leading-[0.95] text-[var(--brand-primary)] sm:text-[62px]">
+              Pilih momenmu.
+              <br />
+              <span className="font-hand tracking-normal">Coba dulu, gratis.</span>
+            </h1>
+            <p className="mt-3 max-w-[52ch]">
+              Semua template bisa dicoba tanpa login. Bayar hanya saat kamu mau
+              memakainya.
+            </p>
+          </div>
           <CatalogSearch
             key={`${activeCategory ?? ""}|${query}`}
             query={query}
@@ -85,10 +86,10 @@ async function CatalogResults({
               category: t.category,
             }))}
           />
-        </FormaReveal>
+        </div>
       </div>
 
-      <div className="mb-5 mt-7 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+      <div className="mb-10 mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
         <nav aria-label="Filter kategori" className="flex flex-wrap gap-2">
           <Chip
             href={href()}
@@ -106,7 +107,7 @@ async function CatalogResults({
             />
           ))}
         </nav>
-        <p className="text-sm text-muted" aria-live="polite">
+        <p className="font-hand text-lg leading-snug" aria-live="polite">
           {results.length} template
           {query ? ` untuk “${correctedQuery ?? query}”` : ""}
           {correctedQuery ? (
@@ -121,16 +122,14 @@ async function CatalogResults({
         <div className={CARD_GRID}>
           {results.map((t, i) => (
             <Reveal key={t.id} variant="up" delay={(i % 4) * 0.08}>
-              <CompactTemplateCard template={t} />
+              <TemplateCard template={t} index={i} />
             </Reveal>
           ))}
         </div>
       ) : (
-        <div className="card grid justify-items-center gap-3 px-6 py-14 text-center">
-          <p className="text-4xl" aria-hidden="true">
-            🔍
-          </p>
-          <h2 className="text-2xl font-extrabold">Belum ada yang cocok</h2>
+        <div className="card grid justify-items-center gap-3 px-6 py-14 text-center text-ink">
+          <Illustration name="kosong" className="aspect-[800/759] w-48 text-[var(--brand-primary)]" />
+          <h2 className="text-4xl">Belum ada yang cocok</h2>
           <p className="text-muted">
             Coba kata kunci lain atau lihat semua template.
           </p>
@@ -166,18 +165,14 @@ function Chip({
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition ${
+      className={`inline-flex items-center gap-2 rounded-[18px_22px_16px_24px] border-2 px-4 py-1.5 font-hand text-lg transition ${
         active
-          ? "bg-primary text-white shadow-[0_4px_0_var(--brand-primary-900)]"
-          : "bg-lavender/60 text-ink hover:bg-lavender"
+          ? "border-primary bg-primary text-white"
+          : "border-bg text-bg hover:bg-white/10"
       }`}
     >
       {label}
-      <span
-        className={`rounded-full px-2 text-xs ${active ? "bg-white/20" : "bg-white"}`}
-      >
-        {count}
-      </span>
+      <span className="opacity-80">{count}</span>
     </Link>
   );
 }
@@ -185,10 +180,10 @@ function Chip({
 function CatalogSkeleton() {
   return (
     <div aria-hidden="true">
-      <div className="card h-32 animate-pulse" />
+      <div className="h-52 animate-pulse rounded-[34px] bg-bg/20" />
       <div className={`mt-12 ${CARD_GRID}`}>
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="card aspect-[3/5] animate-pulse" />
+          <div key={i} className="aspect-[3/5] animate-pulse rounded bg-bg/20" />
         ))}
       </div>
     </div>

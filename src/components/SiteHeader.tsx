@@ -9,18 +9,18 @@ export function SiteHeader({ tone = "light" }: { tone?: "light" | "dark" }) {
   const isLight = tone === "light";
   return (
     <header
-      className={`sticky top-0 z-40 ${isLight ? "bg-primary-900/90 text-white" : "bg-white/90 text-ink shadow-[0_2px_0_var(--brand-lavender)]"} backdrop-blur`}
+      className={`site-header sticky top-0 z-40 ${isLight ? "bg-primary-900/95 text-bg" : "bg-paper/95 text-ink shadow-[0_2px_0_var(--brand-lavender)]"} backdrop-blur`}
     >
-      <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-4 transition-[padding] duration-300 sm:px-6">
         <Logo tone={isLight ? "light" : "dark"} size={32} />
-        <nav className={`ml-4 hidden gap-5 text-sm font-medium md:flex ${isLight ? "text-white/85" : "text-muted"}`}>
-          <Link href="/katalog" className="hover:text-sun">
+        <nav className={`ml-4 hidden gap-7 font-hand text-xl md:flex ${isLight ? "text-bg" : "text-ink"}`}>
+          <Link href="/katalog" className="decoration-primary decoration-wavy underline-offset-4 hover:underline">
             Katalog
           </Link>
-          <Link href="/#paket" className="hover:text-sun">
+          <Link href="/#paket" className="decoration-primary decoration-wavy underline-offset-4 hover:underline">
             Harga
           </Link>
-          <Link href="/faq" className="hover:text-sun">
+          <Link href="/faq" className="decoration-primary decoration-wavy underline-offset-4 hover:underline">
             Bantuan
           </Link>
         </nav>
@@ -48,7 +48,7 @@ async function UserNav({ isLight }: { isLight: boolean }) {
         <Link href="/masuk" className={`btn ${isLight ? "btn-ghost" : "btn-outline"} px-4 py-2.5 text-sm`}>
           Masuk
         </Link>
-        <Link href="/daftar" className="btn btn-sun px-4 py-2.5 text-sm">
+        <Link href="/daftar" className="btn btn-primary px-4 py-2.5 text-sm">
           Daftar
         </Link>
       </>
@@ -61,11 +61,11 @@ async function UserNav({ isLight }: { isLight: boolean }) {
       {/* Desktop & tablet */}
       <div className="hidden items-center gap-2 sm:flex">
         {user.role === "admin" ? (
-          <Link href="/admin" className="btn btn-pink px-4 py-2.5 text-sm">
+          <Link href="/admin" className="btn btn-sun px-4 py-2.5 text-sm">
             Admin
           </Link>
         ) : null}
-        <Link href="/dashboard" className="btn btn-sun px-4 py-2.5 text-sm">
+        <Link href="/dashboard" className="btn btn-primary px-4 py-2.5 text-sm">
           Dashboard
         </Link>
         <form action={signOut}>
@@ -77,7 +77,7 @@ async function UserNav({ isLight }: { isLight: boolean }) {
 
       {/* HP: satu tombol utama, sisanya di menu agar header tidak terpotong */}
       <div className="flex items-center gap-2 sm:hidden">
-        <Link href="/dashboard" className="btn btn-sun px-3.5 py-2 text-sm">
+        <Link href="/dashboard" className="btn btn-primary px-3.5 py-2 text-sm">
           Dashboard
         </Link>
         <details className="group relative">

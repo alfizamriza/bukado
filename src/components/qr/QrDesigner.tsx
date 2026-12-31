@@ -3,6 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { saveQrConfig } from "@/app/(app)/dashboard/projek/[projectId]/actions";
 import { buildQrSvg, contrastRatio, type QrConfig } from "@/lib/qr";
+import { QR_SHAPE_LABEL, QR_SHAPES, shapeAroundUnitSquare, type QrShape } from "@/lib/qr-shapes";
 
 const STYLES: { value: QrConfig["style"]; label: string }[] = [
   { value: "rounded", label: "Bulat" },
@@ -16,7 +17,29 @@ const PRESETS: { fg: string; bg: string }[] = [
   { fg: "#a8462f", bg: "#fff6ee" },
   { fg: "#4f6b4a", bg: "#f3f5ef" },
   { fg: "#000000", bg: "#ffffff" },
+  { fg: "#0b5bd3", bg: "#ffffff" },
+  { fg: "#d6455d", bg: "#ffffff" },
 ];
+
+/** Ikon kecil bentuk QR, dari poligon yang sama dengan hasil jadinya. */
+function ShapeIcon({ shape }: { shape: QrShape }) {
+  if (shape === "square") {
+    return (
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="2.5" />
+      </svg>
+    );
+  }
+  const points = shapeAroundUnitSquare(shape);
+  const xs = points.map((p) => p[0]);
+  const ys = points.map((p) => p[1]);
+  const [x, y] = [Math.min(...xs), Math.min(...ys)];
+  return (
+    <svg viewBox={`${x} ${y} ${Math.max(...xs) - x} ${Math.max(...ys) - y}`} width="28" height="28" fill="currentColor" aria-hidden="true">
+      <polygon points={points.map((p) => p.map((v) => v.toFixed(3)).join(",")).join(" ")} />
+    </svg>
+  );
+}
 
 function download(name: string, blob: Blob) {
   const url = URL.createObjectURL(blob);
@@ -74,7 +97,28 @@ export function QrDesigner({ projectId, url, slug, initial, canSave }: { project
 
       <div className="grid content-start gap-5">
         <fieldset className="grid gap-2">
-          <legend className="mb-1 text-sm font-bold text-ink">Bentuk</legend>
+          <legend className="mb-1 text-sm font-bold text-ink">Bentuk QR</legend>
+          <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+            {QR_SHAPES.map((shape) => (
+              <button
+                key={shape}
+                type="button"
+                aria-pressed={config.shape === shape}
+                onClick={() => update({ shape })}
+                className={`grid justify-items-center gap-1.5 rounded-xl border-2 px-1 py-2.5 text-center text-xs font-bold leading-tight ${config.shape === shape ? "border-primary bg-lavender/60 text-primary" : "border-lavender bg-white text-muted"}`}
+              >
+                <ShapeIcon shape={shape} />
+                {QR_SHAPE_LABEL[shape]}
+              </button>
+            ))}
+          </div>
+          {config.shape !== "square" ? (
+            <p className="text-xs text-muted">Kode asli tetap utuh di tengah; titik di sekelilingnya hanya hiasan. Karena kodenya lebih kecil, cetak minimal 4 cm.</p>
+          ) : null}
+        </fieldset>
+
+        <fieldset className="grid gap-2">
+          <legend className="mb-1 text-sm font-bold text-ink">Gaya titik</legend>
           <div className="flex flex-wrap gap-2">
             {STYLES.map((s) => (
               <button

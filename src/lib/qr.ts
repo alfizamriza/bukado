@@ -1,15 +1,19 @@
 import QRCode from "qrcode";
 import { z } from "zod";
+import { distanceToEdge, insidePolygon, QR_SHAPES, shapeAroundUnitSquare, type Point } from "./qr-shapes";
 
 /*
- * QR link hadiah sebagai SVG (murni; klien & server). Quiet zone 4 modul
- * selalu dipertahankan; bingkai & label digambar di luarnya.
+ * QR link hadiah sebagai SVG (murni; klien & server). QR persegi memakai quiet
+ * zone 4 modul; bingkai & label digambar di luarnya. Bentuk lain (hati, bintang, …)
+ * berisi QR utuh dengan quiet zone 2 modul, lalu modul hiasan sampai ke tepi bentuk.
  */
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
 export const qrConfigSchema = z
   .object({
+    /** Bentuk luar. Desain lama tidak punya nilai ini dan tetap persegi. */
+    shape: z.enum(QR_SHAPES).default("square"),
     style: z.enum(["square", "rounded", "dots"]).default("rounded"),
     fg: z.string().regex(HEX).default("#2b1d5c"),
     bg: z.string().regex(HEX).default("#ffffff"),
@@ -47,6 +51,44 @@ export function contrastRatio(a: string, b: string): number {
 }
 
 const QUIET = 4;
+/** Ruang kosong antara QR dan modul hiasan pada bentuk selain persegi. */
+const SHAPE_QUIET = 2;
+
+/** Angka acak deterministik dari teks, supaya hiasan tidak berubah tiap render. */
+function seededRandom(text: string): () => number {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  return () => {
+    h = Math.imul(h ^ (h >>> 15), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  };
+}
+
+/** Modul hiasan sebagai satu <path> ringkas, mengikuti gaya titik QR. */
+function fillerSvg(cells: Point[], style: QrConfig["style"], fg: string): string {
+  if (style === "square") return `<path d="${cells.map(([x, y]) => `M${x} ${y}h10v10h-10z`).join("")}"/>`;
+  if (style === "dots") return `<path fill="none" stroke="${fg}" stroke-width="10" stroke-linecap="round" d="${cells.map(([x, y]) => `M${x + 5} ${y + 5}h0`).join("")}"/>`;
+  return `<path stroke="${fg}" stroke-width="7" stroke-linejoin="round" d="${cells.map(([x, y]) => `M${x + 3.5} ${y + 3.5}h3v3h-3z`).join("")}"/>`;
+}
+
+/** Ukuran dan posisi bentuk supaya QR + quiet zone muat utuh di dalamnya. */
+function placeShape(shape: Exclude<QrConfig["shape"], "square">, n: number, cell: number) {
+  const half = (n / 2 + SHAPE_QUIET) * cell;
+  const unit = shapeAroundUnitSquare(shape);
+  const margin = 4;
+  const minX = Math.min(...unit.map((p) => p[0])) * half - margin;
+  const minY = Math.min(...unit.map((p) => p[1])) * half - margin;
+  const points = unit.map(([x, y]): Point => [x * half - minX, y * half - minY]);
+  return {
+    points,
+    width: Math.ceil(Math.max(...points.map((p) => p[0])) + margin),
+    height: Math.ceil(Math.max(...points.map((p) => p[1])) + margin),
+    ox: Math.round(-minX - (n / 2) * cell),
+    oy: Math.round(-minY - (n / 2) * cell),
+  };
+}
 
 /** SVG lengkap (string). `px` = lebar keluaran. */
 export function buildQrSvg(text: string, config: QrConfig, px = 512): string {
@@ -59,10 +101,11 @@ export function buildQrSvg(text: string, config: QrConfig, px = 512): string {
   const qrSize = (n + QUIET * 2) * cell;
   const pad = config.frame === "card" ? 28 : 0;
   const labelH = config.frame === "card" && config.label ? 64 : 0;
-  const width = qrSize + pad * 2;
-  const height = qrSize + pad * 2 + labelH;
-  const ox = pad + QUIET * cell;
-  const oy = pad + QUIET * cell;
+  const outline = config.shape === "square" ? null : placeShape(config.shape, n, cell);
+  const width = outline ? outline.width : qrSize + pad * 2;
+  const height = outline ? outline.height + labelH : qrSize + pad * 2 + labelH;
+  const ox = outline ? outline.ox : pad + QUIET * cell;
+  const oy = outline ? outline.oy : pad + QUIET * cell;
 
   // Pola penanda (finder) digambar terpisah agar bentuknya konsisten & mudah dipindai.
   const finders = [
@@ -84,7 +127,7 @@ export function buildQrSvg(text: string, config: QrConfig, px = 512): string {
       const px0 = ox + x * cell;
       const py0 = oy + y * cell;
       if (config.style === "dots") parts.push(`<circle cx="${px0 + cell / 2}" cy="${py0 + cell / 2}" r="${cell * 0.5}"/>`);
-      else if (config.style === "rounded") parts.push(`<rect x="${px0 + 0.5}" y="${py0 + 0.5}" width="${cell - 1}" height="${cell - 1}" rx="${cell * 0.35}"/>`);
+      else if (config.style === "rounded") parts.push(`<rect x="${px0}" y="${py0}" width="${cell}" height="${cell}" rx="${cell * 0.35}"/>`);
       else parts.push(`<rect x="${px0}" y="${py0}" width="${cell}" height="${cell}"/>`);
     }
   }
@@ -117,18 +160,45 @@ export function buildQrSvg(text: string, config: QrConfig, px = 512): string {
       `</g>`;
   }
 
-  const frame =
-    config.frame === "card"
+  const label = (y: number) =>
+    `<text x="${width / 2}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" fill="${config.fg}">${escapeXml(config.label)}</text>`;
+
+  let filler = "";
+  let shapeFrame = "";
+  if (outline) {
+    const random = seededRandom(text);
+    const cells: Point[] = [];
+    for (let y = oy % cell; y < outline.height; y += cell) {
+      for (let x = ox % cell; x < outline.width; x += cell) {
+        const mx = Math.round((x - ox) / cell);
+        const my = Math.round((y - oy) / cell);
+        const nearQr = mx >= -SHAPE_QUIET && my >= -SHAPE_QUIET && mx < n + SHAPE_QUIET && my < n + SHAPE_QUIET;
+        if (nearQr || random() < 0.5) continue;
+        const [cx, cy] = [x + cell / 2, y + cell / 2];
+        if (insidePolygon(outline.points, cx, cy) && distanceToEdge(outline.points, cx, cy) > cell * 1.6) cells.push([x, y]);
+      }
+    }
+    filler = fillerSvg(cells, config.style, config.fg);
+    const d = `M${outline.points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}Z`;
+    const stroke = config.frame === "card" ? ` stroke="${config.fg}" stroke-width="5" stroke-linejoin="round"` : "";
+    // Tulisan diberi alas sendiri karena area di luar bentuk transparan.
+    const labelW = Math.min(width - 8, config.label.length * 18 + 48);
+    shapeFrame =
+      `<path d="${d}" fill="${config.bg}"${stroke}/>` +
+      (labelH ? `<rect x="${(width - labelW) / 2}" y="${height - 54}" width="${labelW}" height="50" rx="25" fill="${config.bg}"/>${label(height - 28)}` : "");
+  }
+
+  const frame = outline
+    ? shapeFrame
+    : config.frame === "card"
       ? `<rect x="2" y="2" width="${width - 4}" height="${height - 4}" rx="36" fill="${config.bg}" stroke="${config.fg}" stroke-width="4"/>` +
-        (labelH
-          ? `<text x="${width / 2}" y="${qrSize + pad * 2 + labelH / 2 - 6}" text-anchor="middle" dominant-baseline="middle" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" fill="${config.fg}">${escapeXml(config.label)}</text>`
-          : "")
+        (labelH ? label(qrSize + pad * 2 + labelH / 2 - 6) : "")
       : `<rect width="${width}" height="${height}" fill="${config.bg}"/>`;
 
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${px}" height="${Math.round((px * height) / width)}" role="img" aria-label="Kode QR">` +
     frame +
-    `<g fill="${config.fg}">${parts.join("")}${finderSvg}</g>` +
+    `<g fill="${config.fg}">${filler}${parts.join("")}${finderSvg}</g>` +
     logoSvg +
     `</svg>`
   );

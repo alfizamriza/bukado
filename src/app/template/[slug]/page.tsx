@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -18,10 +19,10 @@ export async function generateMetadata({ params }: PageProps<"/template/[slug]">
 
 export default function TemplateDetailPage({ params }: PageProps<"/template/[slug]">) {
   return (
-    <div className="flex min-h-screen flex-col bg-bg">
+    <div className="meja flex min-h-screen flex-col overflow-x-clip">
       <SiteHeader />
       <main className="flex-1">
-        <Suspense fallback={<div className="mx-auto my-16 h-96 max-w-5xl animate-pulse rounded-3xl bg-lavender/50" aria-hidden="true" />}>
+        <Suspense fallback={<div className="mx-auto my-16 h-96 max-w-5xl animate-pulse rounded-3xl bg-bg/20" aria-hidden="true" />}>
           <Detail params={params} />
         </Suspense>
       </main>
@@ -39,22 +40,25 @@ async function Detail({ params }: Pick<PageProps<"/template/[slug]">, "params">)
 
   return (
     <>
-      <section className="bg-primary bg-dots px-4 pb-16 pt-10 text-white">
+      <section className="px-4 pb-16 pt-10">
         <div className="mx-auto grid max-w-5xl items-center gap-10 md:grid-cols-[1fr_1.1fr]">
           <Reveal variant="pop" className="mx-auto w-full max-w-xs">
-            <div className="rotate-[-3deg] rounded-[2.6rem] bg-ink p-3 shadow-[0_0_0_6px_#D9CCF5,14px_18px_0_rgb(30_24_51/0.35)]">
-              <div className="aspect-[3/4] overflow-hidden rounded-[2rem] bg-white">
+            <div className="polaroid" style={{ "--tilt": "-3deg" } as CSSProperties}>
+              <div className="aspect-[3/4] overflow-hidden rounded-[2px] bg-lavender">
                 <TemplateThumb template={template} />
               </div>
+              <p className="pt-3 text-center font-hand text-2xl leading-tight" aria-hidden="true">
+                {template.name}
+              </p>
             </div>
           </Reveal>
           <div>
-            <Link href={`/katalog?kategori=${template.category.slug}`} className="inline-block rounded-full bg-white/15 px-3 py-1 text-sm font-bold hover:bg-white/25">
+            <Link href={`/katalog?kategori=${template.category.slug}`} className="inline-block rounded-[18px_22px_16px_24px] border-2 border-bg px-3 py-1 font-hand text-lg hover:bg-white/10">
               {template.category.name}
             </Link>
-            <h1 className="title-shadow mt-3 text-[clamp(2.6rem,6vw,4.2rem)] font-extrabold leading-none">{template.name}</h1>
-            {template.tagline ? <p className="mt-3 text-lg text-[#E2D7FF]">{template.tagline}</p> : null}
-            <div className="mt-6 inline-block rounded-2xl bg-white px-5 py-4 text-ink shadow-[0_6px_0_var(--brand-primary-900)]">
+            <h1 className="mt-4 text-[clamp(3rem,7vw,5rem)] leading-[0.95]">{template.name}</h1>
+            {template.tagline ? <p className="mt-3 text-lg text-bg/85">{template.tagline}</p> : null}
+            <div className="mt-6 inline-block rounded-xl bg-bg px-5 py-4 text-ink">
               <PriceTag template={template} size="lg" />
               {template.lifetimePrice !== null && !template.isFree ? (
                 <p className="mt-1 text-sm text-muted">
@@ -66,7 +70,7 @@ async function Detail({ params }: Pick<PageProps<"/template/[slug]">, "params">)
               <Link href={`/demo/${template.slug}`} className="btn btn-ghost">
                 Lihat demo
               </Link>
-              <Link href={`/beli/${template.slug}`} className="btn btn-sun">
+              <Link href={`/beli/${template.slug}`} className="btn btn-primary">
                 {template.isFree ? "Gunakan gratis" : "Gunakan template"}
               </Link>
             </div>
@@ -74,16 +78,16 @@ async function Detail({ params }: Pick<PageProps<"/template/[slug]">, "params">)
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-5xl gap-10 px-4 py-16 md:grid-cols-[1.2fr_1fr]">
+      <section className="sheet mx-3 mb-20 grid max-w-5xl gap-10 px-5 py-10 sm:px-10 sm:py-12 md:grid-cols-[1.2fr_1fr] lg:mx-auto">
         <div>
-          <h2 className="text-3xl font-extrabold">Tentang template ini</h2>
+          <h2 className="text-4xl">Tentang template ini</h2>
           <p className="mt-3 leading-relaxed text-muted">{template.description}</p>
           {def ? (
             <>
-              <h3 className="mt-8 text-xl font-extrabold">Bagian yang bisa kamu atur</h3>
+              <h3 className="mt-8 text-3xl">Bagian yang bisa kamu atur</h3>
               <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                 {def.schema.sections.map((s) => (
-                  <li key={s.id} className="flex items-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm font-semibold shadow-[0_4px_0_var(--brand-lavender)]">
+                  <li key={s.id} className="flex items-center gap-2 rounded-2xl bg-paper px-4 py-3 text-sm font-semibold">
                     <span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-xs text-white" aria-hidden="true">
                       ✓
                     </span>
@@ -96,7 +100,7 @@ async function Detail({ params }: Pick<PageProps<"/template/[slug]">, "params">)
           ) : null}
         </div>
         <aside className="card h-fit p-6">
-          <h2 className="text-xl font-extrabold">Cara kerja</h2>
+          <h2 className="text-3xl">Cara kerja</h2>
           <ol className="mt-4 grid gap-4 text-sm">
             {[
               ["Pilih paket", "7 hari, 30 hari, 1 tahun, Selamanya, atau atur sendiri jumlah harinya."],
@@ -104,7 +108,7 @@ async function Detail({ params }: Pick<PageProps<"/template/[slug]">, "params">)
               ["Publish & bagikan", "Dapat link pilihanmu + QR cantik. Masa aktif mulai saat publish pertama."],
             ].map(([title, desc], i) => (
               <li key={title} className="flex gap-3">
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent font-heading font-extrabold text-ink">{i + 1}</span>
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary font-bold text-white">{i + 1}</span>
                 <span>
                   <b className="block text-ink">{title}</b>
                   <span className="text-muted">{desc}</span>

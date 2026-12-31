@@ -30,7 +30,7 @@ async function Preview({ params }: Pick<PageProps<"/pratinjau/[projectId]">, "pa
   const musicUrl = music.find((m) => m.id === project.data.theme.music)?.url ?? null;
 
   return (
-    <div className={templateFontVariables}>
+    <div className={`kado-pelanggan ${templateFontVariables}`}>
       <PreviewClient componentKey={project.template.componentKey} initialData={project.data} initialMusicUrl={musicUrl} />
     </div>
   );

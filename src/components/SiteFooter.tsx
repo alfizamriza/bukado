@@ -4,8 +4,8 @@ import { Logo } from "@/components/brand/Logo";
 
 export function SiteFooter() {
   return (
-    <footer className="bg-ink px-4 py-8 text-sm text-[#A9A1C6] sm:px-10">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
+    <footer className="bg-primary-900 px-4 py-8 text-sm text-[#D8C8B5]">
+      <div className="mx-auto flex max-w-[1080px] flex-wrap items-center justify-between gap-4 border-t-2 border-[#3A3836] pt-7">
         <Logo tone="light" size={28} />
         <span>
           {brand.tagline} · © {brand.name}

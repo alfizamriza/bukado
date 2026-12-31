@@ -283,7 +283,7 @@ export function Block({ title, kicker, children, className }: { title?: string; 
 export function DemoRibbon() {
   return (
     <div className="pointer-events-none fixed left-0 top-0 z-[60] overflow-hidden" style={{ width: 140, height: 140 }} aria-hidden="true">
-      <div className="absolute left-[-46px] top-[26px] w-[200px] -rotate-45 bg-[#6D3FD6] py-1.5 text-center text-xs font-bold uppercase tracking-widest text-white shadow">
+      <div className="absolute left-[-46px] top-[26px] w-[200px] -rotate-45 bg-primary py-1.5 text-center text-xs font-bold uppercase tracking-widest text-white shadow">
         Demo Bukado
       </div>
     </div>
