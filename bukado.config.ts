@@ -14,7 +14,7 @@ export const brand = {
   description:
     "Undangan digital, kartu ucapan, dan hadiah digital yang siap dibagikan lewat link dan QR.",
   /** Domain tampilan untuk link publik, mis. "bukado.id/nama-kamu". */
-  domain: "kadolink.vercel.app",
+  domain: "bukado-beta.vercel.app",
   /**
    * Kontak usaha yang tampil di halaman Kontak, FAQ, dan kebijakan. Harus sama dengan data
    * yang terdaftar di payment gateway (lokasi usaha & nomor telepon).
