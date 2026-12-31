@@ -67,3 +67,16 @@ export function spotifyEnv(): { clientId: string; clientSecret: string } | null 
   const clientSecret = process.env.SPOTIFY_CLIENT_SECRET?.trim();
   return clientId && clientSecret ? { clientId, clientSecret } : null;
 }
+
+export type SmtpEnv = { host: string; port: number; user: string; pass: string; from: string };
+
+/** SMTP untuk email ke pelanggan (opsional). null = fitur email dinonaktifkan. */
+export function smtpEnv(): SmtpEnv | null {
+  const host = process.env.SMTP_HOST?.trim();
+  const user = process.env.SMTP_USER?.trim();
+  const pass = process.env.SMTP_PASS?.trim();
+  const port = Number(process.env.SMTP_PORT?.trim() || 465);
+  const from = process.env.EMAIL_FROM?.trim() || user;
+  if (!host || !user || !pass || !from?.includes("@") || !Number.isInteger(port) || port < 1 || port > 65535) return null;
+  return { host, port, user, pass, from };
+}
