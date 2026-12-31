@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
+import { sendPaymentReminder } from "@/app/admin/_actions/orders";
+import { AdminForm } from "@/components/admin/AdminForm";
 import { AdminHeader, ORDER_STATUS, PAGE_SIZE, Pager, pageOf, Pill, sp, Table } from "@/components/admin/ui";
 import { emailsFor } from "@/lib/admin/server";
 import { requireAdmin } from "@/lib/auth";
-import { formatDateTimeWib, formatRupiah } from "@/lib/format";
+import { smtpEnv } from "@/lib/env.server";
+import { formatDateTimeWib, formatRupiah, requestTimeMs } from "@/lib/format";
+import { isOrderExpired } from "@/lib/payments/order-status";
+import { REMINDER_ACTION, reminderWaitMs } from "@/lib/payments/reminder";
 import { createClient } from "@/lib/supabase/server";
 import type { OrderStatus } from "@/lib/supabase/database.types";
 
@@ -23,7 +28,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
   const supabase = await createClient();
   let query = supabase
     .from("orders")
-    .select("id, order_code, user_id, project_id, kind, package_name, gross_amount, promo_discount, status, payment_type, created_at, paid_at", { count: "exact" })
+    .select("id, order_code, user_id, project_id, kind, package_name, gross_amount, promo_discount, status, payment_type, created_at, paid_at, expires_at", { count: "exact" })
     .order("created_at", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE); // +1 baris untuk tahu ada halaman berikutnya
   if (status) query = query.eq("status", status);
@@ -33,10 +38,25 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
   const { data, count } = await query;
   const rows = (data ?? []).slice(0, PAGE_SIZE);
 
-  const [emails, { data: projects }] = await Promise.all([
+  const now = requestTimeMs();
+  const emailReady = smtpEnv() !== null;
+  const waiting = rows.filter((o) => o.status === "pending" && !isOrderExpired(o, now));
+
+  const [emails, { data: projects }, { data: reminders }] = await Promise.all([
     emailsFor(rows.map((o) => o.user_id)),
     rows.length ? supabase.from("projects").select("id, title").in("id", [...new Set(rows.map((o) => o.project_id))]) : Promise.resolve({ data: [] }),
+    waiting.length
+      ? supabase
+          .from("admin_audit_logs")
+          .select("target_id, created_at")
+          .eq("action", REMINDER_ACTION)
+          .in("target_id", waiting.map((o) => o.id))
+          .order("created_at", { ascending: true })
+      : Promise.resolve({ data: [] }),
   ]);
+  // Urut naik: yang terakhir menimpa, jadi Map berisi pengingat terbaru.
+  const reminded = new Map((reminders ?? []).map((r) => [r.target_id, r.created_at]));
+  const waitingIds = new Set(waiting.map((o) => o.id));
   const titles = new Map((projects ?? []).map((p) => [p.id, p.title]));
   const total = rows.filter((o) => o.status === "paid").reduce((a, o) => a + o.gross_amount, 0);
 
@@ -71,7 +91,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
         <button className="btn btn-primary px-4 py-2 text-sm">Filter</button>
       </form>
 
-      <Table head={["Kode", "Dibuat", "Pembeli", "Projek", "Paket", "Total", "Status"]} empty={!rows.length}>
+      <Table head={["Kode", "Dibuat", "Pembeli", "Projek", "Paket", "Total", "Status", "Pengingat"]} empty={!rows.length}>
         {rows.map((o) => (
           <tr key={o.id}>
             <td className="px-4 py-3 font-mono text-xs">{o.order_code}</td>
@@ -89,6 +109,28 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
             <td className="px-4 py-3">
               <Pill className={ORDER_STATUS[o.status]?.className}>{ORDER_STATUS[o.status]?.label}</Pill>
               {o.paid_at ? <span className="block text-xs text-muted">{o.payment_type ?? ""} · {formatDateTimeWib(o.paid_at)}</span> : null}
+            </td>
+            <td className="px-4 py-3">
+              {!waitingIds.has(o.id) ? (
+                <span className="text-muted">—</span>
+              ) : (
+                <>
+                  {emailReady && reminderWaitMs(reminded.get(o.id), now) === 0 ? (
+                    <AdminForm
+                      action={sendPaymentReminder}
+                      submit="Ingatkan"
+                      pendingText="Mengirim…"
+                      confirm={`Kirim email pengingat pembayaran ke ${emails.get(o.user_id)}?`}
+                      buttonClass="btn btn-outline whitespace-nowrap px-3 py-1.5 text-sm"
+                      inline
+                    >
+                      <input type="hidden" name="orderId" value={o.id} />
+                    </AdminForm>
+                  ) : null}
+                  {reminded.has(o.id) ? <span className="block text-xs text-muted">Terkirim {formatDateTimeWib(reminded.get(o.id)!)}</span> : null}
+                  {emailReady ? null : <span className="block text-xs text-muted">SMTP belum diisi</span>}
+                </>
+              )}
             </td>
           </tr>
         ))}
