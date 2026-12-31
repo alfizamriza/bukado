@@ -77,6 +77,10 @@
   line-height: 1.08;
 }
 
+.fq-title-compact {
+  margin: 14px 0 6px;
+}
+
 .fq-title em {
   color: var(--brand-primary);
   font: inherit;
@@ -89,6 +93,10 @@
   color: var(--fq-muted);
   font-size: 15px;
   line-height: 1.8;
+}
+
+.fq-lead-wide {
+  max-width: none;
 }
 
 /* Menu antar-halaman informasi, di bawah intro. */

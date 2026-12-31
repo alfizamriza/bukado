@@ -19,9 +19,10 @@ function splitWords(text: string, start: number): { nodes: ReactNode[]; next: nu
 
 /**
  * Intro gaya Forma: eyebrow bertitik, judul dua baris yang muncul per kata
- * (baris kedua berwarna primary), dan paragraf pengantar.
+ * (baris kedua berwarna primary), dan paragraf pengantar. `compact` merapatkan
+ * jarak dan menaruh judul serta penekanannya di satu baris bila muat.
  */
-export function FormaHeading({ eyebrow, title, emphasis, lead }: { eyebrow: string; title: string; emphasis?: string; lead?: ReactNode }) {
+export function FormaHeading({ eyebrow, title, emphasis, lead, compact = false }: { eyebrow: string; title: string; emphasis?: string; lead?: ReactNode; compact?: boolean }) {
   const first = splitWords(title, 0);
   const second = emphasis ? splitWords(emphasis, first.next) : null;
   return (
@@ -29,18 +30,18 @@ export function FormaHeading({ eyebrow, title, emphasis, lead }: { eyebrow: stri
       <FormaReveal>
         <p className="fq-eyebrow">{eyebrow}</p>
       </FormaReveal>
-      <FormaReveal as="h1" split threshold={0.2} className="fq-title">
+      <FormaReveal as="h1" split threshold={0.2} className={compact ? "fq-title fq-title-compact" : "fq-title"}>
         {first.nodes}
         {second ? (
           <>
-            <br />
+            {compact ? " " : <br />}
             <em>{second.nodes}</em>
           </>
         ) : null}
       </FormaReveal>
       {lead ? (
         <FormaReveal>
-          <p className="fq-lead">{lead}</p>
+          <p className={compact ? "fq-lead fq-lead-wide" : "fq-lead"}>{lead}</p>
         </FormaReveal>
       ) : null}
     </>

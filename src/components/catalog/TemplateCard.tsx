@@ -31,6 +31,38 @@ export function PriceTag({ template, size = "md" }: { template: CatalogTemplate;
   );
 }
 
+/** Kartu ringkas untuk katalog: poster, nama, harga, dan dua tombol saja. */
+export function CompactTemplateCard({ template }: { template: CatalogTemplate }) {
+  return (
+    <article className="card group relative flex h-full flex-col overflow-hidden transition duration-300 hover:-translate-y-1.5">
+      <Link href={`/template/${template.slug}`} className="relative block aspect-[3/4] overflow-hidden bg-lavender" aria-label={`Lihat detail ${template.name}`}>
+        <TemplateThumb template={template} className="transition duration-500 group-hover:scale-105" />
+        {!template.isFree && template.promoPercent ? (
+          <span className="absolute right-3 top-3 rounded-full bg-accent px-2.5 py-1 font-heading text-xs font-extrabold text-ink shadow-[0_3px_0_var(--brand-accent-600)]">
+            -{template.promoPercent}%
+          </span>
+        ) : null}
+      </Link>
+      <div className="flex flex-1 flex-col gap-1 p-4">
+        <h2 className="text-[19px] font-extrabold leading-[26px] text-ink">
+          <Link href={`/template/${template.slug}`} className="hover:text-primary">
+            {template.name}
+          </Link>
+        </h2>
+        <PriceTag template={template} />
+        <div className="mt-auto flex gap-2 pb-[5px] pt-2.5">
+          <Link href={`/demo/${template.slug}`} className="btn btn-outline flex-1 whitespace-nowrap px-2 py-2.5 text-sm">
+            Lihat demo
+          </Link>
+          <Link href={`/beli/${template.slug}`} className="btn btn-primary flex-1 whitespace-nowrap px-2 py-2.5 text-sm">
+            Gunakan
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 export function TemplateCard({ template }: { template: CatalogTemplate }) {
   return (
     <article className="card group relative flex flex-col overflow-hidden transition duration-300 hover:-translate-y-2 hover:rotate-[-1deg]">

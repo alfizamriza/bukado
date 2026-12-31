@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { TemplateCard } from "@/components/catalog/TemplateCard";
+import { CompactTemplateCard } from "@/components/catalog/TemplateCard";
 import { FormaHeading } from "@/components/legal/FormaHeading";
 import { FormaReveal } from "@/components/legal/FormaReveal";
 import { Reveal } from "@/components/motion/Reveal";
@@ -15,11 +15,14 @@ export const metadata: Metadata = {
     "Pilih template undangan digital, kartu ucapan, dan hadiah digital. Coba demonya gratis tanpa login.",
 };
 
+const CARD_GRID =
+  "grid gap-x-5 gap-y-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4";
+
 export default function CatalogPage({ searchParams }: PageProps<"/katalog">) {
   return (
     <div className="fq-page flex min-h-screen flex-col">
       <SiteHeader />
-      <main className="fq-wrap flex-1 pb-20 pt-12 sm:pt-16">
+      <main className="fq-wrap flex-1 pb-[72px] pt-11">
         <Suspense fallback={<CatalogSkeleton />}>
           <CatalogResults searchParams={searchParams} />
         </Suspense>
@@ -53,16 +56,17 @@ async function CatalogResults({
 
   return (
     <>
-      <div className="fq-grid">
+      <div className="grid items-end gap-6 lg:grid-cols-[minmax(0,1fr)_440px] lg:gap-12">
         <div>
           <FormaHeading
+            compact
             eyebrow="Katalog template"
             title="Pilih momenmu."
             emphasis="Coba dulu, gratis."
             lead="Semua template bisa dicoba tanpa login. Bayar hanya saat kamu mau memakainya."
           />
         </div>
-        <FormaReveal className="card grid gap-4 self-end p-4 sm:p-5">
+        <FormaReveal>
           <form
             action="/katalog"
             method="get"
@@ -81,47 +85,49 @@ async function CatalogResults({
               type="search"
               defaultValue={query}
               placeholder="Cari: pernikahan, ulang tahun, rindu…"
-              className="field"
+              className="field min-w-0"
               maxLength={80}
             />
             <button type="submit" className="btn btn-primary shrink-0">
               Cari
             </button>
           </form>
-          <nav aria-label="Filter kategori" className="flex flex-wrap gap-2">
-            <Chip
-              href={href()}
-              active={!activeCategory}
-              label="Semua"
-              count={templates.length}
-            />
-            {categories.map((c) => (
-              <Chip
-                key={c.id}
-                href={href(c.slug)}
-                active={activeCategory === c.slug}
-                label={c.name}
-                count={c.templateCount}
-              />
-            ))}
-          </nav>
         </FormaReveal>
       </div>
 
-      <p className="mt-10 text-sm text-muted" aria-live="polite">
-        {results.length} template{query ? ` untuk “${query}”` : ""}
-      </p>
+      <div className="mb-5 mt-7 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+        <nav aria-label="Filter kategori" className="flex flex-wrap gap-2">
+          <Chip
+            href={href()}
+            active={!activeCategory}
+            label="Semua"
+            count={templates.length}
+          />
+          {categories.map((c) => (
+            <Chip
+              key={c.id}
+              href={href(c.slug)}
+              active={activeCategory === c.slug}
+              label={c.name}
+              count={c.templateCount}
+            />
+          ))}
+        </nav>
+        <p className="text-sm text-muted" aria-live="polite">
+          {results.length} template{query ? ` untuk “${query}”` : ""}
+        </p>
+      </div>
 
       {results.length ? (
-        <div className="mt-4 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+        <div className={CARD_GRID}>
           {results.map((t, i) => (
-            <Reveal key={t.id} variant="up" delay={(i % 3) * 0.08}>
-              <TemplateCard template={t} />
+            <Reveal key={t.id} variant="up" delay={(i % 4) * 0.08}>
+              <CompactTemplateCard template={t} />
             </Reveal>
           ))}
         </div>
       ) : (
-        <div className="card mt-4 grid justify-items-center gap-3 px-6 py-14 text-center">
+        <div className="card grid justify-items-center gap-3 px-6 py-14 text-center">
           <p className="text-4xl" aria-hidden="true">
             🔍
           </p>
@@ -173,8 +179,8 @@ function CatalogSkeleton() {
   return (
     <div aria-hidden="true">
       <div className="card h-32 animate-pulse" />
-      <div className="mt-12 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
-        {[0, 1, 2].map((i) => (
+      <div className={`mt-12 ${CARD_GRID}`}>
+        {[0, 1, 2, 3].map((i) => (
           <div key={i} className="card aspect-[3/5] animate-pulse" />
         ))}
       </div>
