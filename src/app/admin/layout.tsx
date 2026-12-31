@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
+import { CardsSkeleton } from "@/components/ui/Skeleton";
 import { AdminShell } from "@/components/admin/AdminNav";
 import { requireAdmin } from "@/lib/auth";
 
@@ -21,7 +22,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
           <div className="fixed inset-y-0 left-0 hidden w-64 bg-primary-900 lg:block" />
           <div className="h-16 bg-primary-900 lg:hidden" />
           <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-10">
-            <div className="h-40 animate-pulse rounded-3xl bg-lavender/50" />
+            <CardsSkeleton />
           </div>
         </div>
       }

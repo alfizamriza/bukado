@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { CardsSkeleton } from "@/components/ui/Skeleton";
 import { BoothStrips } from "@/components/dashboard/BoothStrips";
 import { JanjiResponses } from "@/components/dashboard/JanjiResponses";
 import { QrDesigner } from "@/components/qr/QrDesigner";
@@ -22,7 +23,7 @@ const wibDate = (ms: number) => new Date(ms + 7 * 3600_000).toISOString().slice(
 
 export default function ProjectPage({ params }: PageProps<"/dashboard/projek/[projectId]">) {
   return (
-    <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-lavender/50" aria-hidden="true" />}>
+    <Suspense fallback={<CardsSkeleton cards={2} />}>
       <Project params={params} />
     </Suspense>
   );

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { TemplateThumb } from "@/components/catalog/TemplateCard";
 import { requireUser } from "@/lib/auth";
 import { getCatalog } from "@/lib/catalog";
@@ -21,10 +22,7 @@ export default function BuyPage({
   return (
     <Suspense
       fallback={
-        <div
-          className="h-96 animate-pulse rounded-3xl bg-lavender/50"
-          aria-hidden="true"
-        />
+        <Skeleton className="h-96 rounded-3xl" />
       }
     >
       <Buy params={params} searchParams={searchParams} />

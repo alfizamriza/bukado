@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { LoadingButton } from "@/components/ui/LoadingButton";
 import { checkSpotify } from "@/app/(app)/editor/[projectId]/actions";
 import { SpotifySearch } from "@/components/spotify/SpotifySearch";
 import { spotifyTrackUrl } from "@/lib/spotify";
@@ -93,9 +94,9 @@ export function SpotifyInput({ value, onChange, searchEnabled = false }: { value
           aria-label="Link lagu Spotify"
           aria-invalid={error ? true : undefined}
         />
-        <button type="button" className="btn btn-outline px-3 py-2 text-sm" onClick={submit} disabled={busy || !text.trim()}>
-          {busy ? "Mengecek…" : "Pasang"}
-        </button>
+        <LoadingButton className="btn btn-outline px-3 py-2 text-sm" onClick={submit} pending={busy} pendingText="Mengecek…" disabled={!text.trim()}>
+          Pasang
+        </LoadingButton>
       </div>
       {error ? (
         <p className="text-xs font-medium text-accent-600" role="alert">

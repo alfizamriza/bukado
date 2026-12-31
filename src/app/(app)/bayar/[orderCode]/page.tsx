@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { requireUser } from "@/lib/auth";
 import { isPaymentConfigured } from "@/lib/env.server";
 import { formatDateTimeWib, formatRupiah } from "@/lib/format";
@@ -12,7 +13,7 @@ export const metadata: Metadata = { title: "Pembayaran", robots: { index: false 
 
 export default function PayPage({ params }: PageProps<"/bayar/[orderCode]">) {
   return (
-    <Suspense fallback={<div className="mx-auto h-96 max-w-xl animate-pulse rounded-3xl bg-lavender/50" aria-hidden="true" />}>
+    <Suspense fallback={<Skeleton className="mx-auto h-96 max-w-xl rounded-3xl" />}>
       <Pay params={params} />
     </Suspense>
   );

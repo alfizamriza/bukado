@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { CatalogSearch } from "@/components/catalog/CatalogSearch";
 import { TemplateCard } from "@/components/catalog/TemplateCard";
 import { Illustration } from "@/components/meja/Doodle";
@@ -180,10 +181,10 @@ function Chip({
 function CatalogSkeleton() {
   return (
     <div aria-hidden="true">
-      <div className="h-52 animate-pulse rounded-[34px] bg-bg/20" />
+      <Skeleton dark className="h-52 rounded-[34px]" />
       <div className={`mt-12 ${CARD_GRID}`}>
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="aspect-[3/5] animate-pulse rounded bg-bg/20" />
+          <Skeleton key={i} dark className="aspect-[3/5] rounded" />
         ))}
       </div>
     </div>

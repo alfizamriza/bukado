@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { toast } from "@/lib/toast";
 import { reorderItems } from "@/app/admin/_actions/reorder";
 import { moveItem, type SortableTable } from "@/lib/admin/reorder";
 
@@ -33,7 +34,9 @@ export function SortableList({ table, items, className = "grid gap-4" }: { table
       const res = await reorderItems({ table, ids: next }).catch(() => ({ ok: false as const, error: "Gagal menyimpan urutan." }));
       if (!res?.ok) {
         setLocal(null);
-        setStatus({ ok: false, text: res && "error" in res ? res.error : "Gagal menyimpan urutan." });
+        const text = res && "error" in res ? res.error : "Gagal menyimpan urutan.";
+        setStatus({ ok: false, text });
+        toast(`${text} Urutan dikembalikan.`, "error");
       } else setStatus({ ok: true, text: res.message });
     });
   };

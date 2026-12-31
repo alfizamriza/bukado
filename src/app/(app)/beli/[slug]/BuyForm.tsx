@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useMemo, useState, useTransition } from "react";
+import { LoadingButton } from "@/components/ui/LoadingButton";
 import { ActiveRules } from "@/components/payments/ActiveRules";
 import { Alert } from "@/components/ui/form";
 import { formatRupiah } from "@/lib/format";
@@ -187,9 +188,9 @@ export function BuyForm({ slug, template, packages, rules, paymentReady, extendP
               autoCapitalize="characters"
               className="field uppercase"
             />
-            <button type="button" className="btn btn-outline shrink-0 px-4" onClick={applyPromo} disabled={checking || !promoInput.trim()}>
-              {checking ? "Cek…" : "Pakai"}
-            </button>
+            <LoadingButton className="btn btn-outline shrink-0 px-4" onClick={applyPromo} pending={checking} pendingText="Cek…" disabled={!promoInput.trim()}>
+              Pakai
+            </LoadingButton>
           </div>
           {promoMsg ? <p className="text-sm font-medium text-accent-600">{promoMsg}</p> : null}
           {promo && result?.ok && result.promoError ? <p className="text-sm font-medium text-accent-600">{result.promoError}</p> : null}
@@ -238,14 +239,15 @@ export function BuyForm({ slug, template, packages, rules, paymentReady, extendP
         {state.error ? <Alert tone="error">{state.error}</Alert> : null}
         {!paymentReady ? <Alert tone="info">Pembayaran belum dikonfigurasi (kunci DOKU belum diisi).</Alert> : null}
 
-        <button
+        <LoadingButton
           type="submit"
           className="btn btn-primary w-full text-base disabled:cursor-not-allowed disabled:opacity-50"
-          disabled={submitting || !agree || !quote || !paymentReady}
-          aria-busy={submitting}
+          pending={submitting}
+          pendingText="Menyiapkan pembayaran…"
+          disabled={!agree || !quote || !paymentReady}
         >
-          {submitting ? "Menyiapkan pembayaran…" : quote ? `Bayar ${formatRupiah(quote.total)}` : "Bayar"}
-        </button>
+          {quote ? `Bayar ${formatRupiah(quote.total)}` : "Bayar"}
+        </LoadingButton>
         {!agree ? <p className="-mt-3 text-center text-xs text-muted">Centang &ldquo;Saya mengerti&rdquo; untuk melanjutkan.</p> : null}
         <p className="-mt-2 text-center text-xs text-muted">Pembayaran aman lewat DOKU (QRIS, e-wallet, virtual account, kartu).</p>
       </aside>
