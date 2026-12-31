@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { LoadingButton } from "@/components/ui/LoadingButton";
+import { CopyButton } from "@/components/ui/CopyButton";
 import { checkSlug, publishProject, type PublishActionResult } from "@/app/(app)/editor/[projectId]/actions";
 import type { ProjectAccess } from "@/lib/projects/access";
 import { slugify, SLUG_MAX } from "@/lib/slug";
@@ -29,7 +31,6 @@ export function PublishDialog({ projectId, title, data, currentSlug, access, mis
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<Extract<PublishActionResult, { ok: true }> | null>(null);
   const [publishing, startPublish] = useTransition();
-  const [copied, setCopied] = useState(false);
   // Waktu dialog dibuka, untuk perkiraan tanggal berakhir (server menghitung yang pasti).
   const [openedAt] = useState(() => Date.now());
 
@@ -97,16 +98,7 @@ export function PublishDialog({ projectId, title, data, currentSlug, access, mis
           </p>
           <div className="flex items-center gap-2 rounded-2xl bg-lavender/50 p-2 pl-4">
             <span className="min-w-0 flex-1 truncate text-left font-mono text-sm font-semibold text-ink">{link}</span>
-            <button
-              type="button"
-              className="btn btn-primary px-3 py-1.5 text-sm"
-              onClick={async () => {
-                await navigator.clipboard.writeText(link).catch(() => undefined);
-                setCopied(true);
-              }}
-            >
-              {copied ? "Tersalin ✓" : "Salin"}
-            </button>
+            <CopyButton text={link} />
           </div>
           <div className="flex flex-wrap justify-center gap-2">
             <a href={`/${done.slug}`} target="_blank" rel="noopener" className="btn btn-outline">
@@ -186,9 +178,9 @@ export function PublishDialog({ projectId, title, data, currentSlug, access, mis
             <button type="button" className="btn btn-outline" onClick={onClose} disabled={publishing}>
               Batal
             </button>
-            <button type="button" className="btn btn-primary" onClick={publish} disabled={publishing || missing > 0 || !slugState?.ok}>
-              {publishing ? "Mempublish…" : firstPublish ? "Publish sekarang" : "Publish perubahan"}
-            </button>
+            <LoadingButton className="btn btn-primary" onClick={publish} pending={publishing} pendingText="Mempublish…" disabled={missing > 0 || !slugState?.ok}>
+              {firstPublish ? "Publish sekarang" : "Publish perubahan"}
+            </LoadingButton>
           </div>
         </div>
       )}

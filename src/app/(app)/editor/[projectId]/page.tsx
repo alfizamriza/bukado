@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { EditorClient } from "@/components/editor/EditorClient";
 import { requireUser } from "@/lib/auth";
 import { formatDateWib } from "@/lib/format";
@@ -12,7 +13,7 @@ export const metadata: Metadata = { title: "Editor", robots: { index: false } };
 
 export default function EditorPage({ params }: PageProps<"/editor/[projectId]">) {
   return (
-    <Suspense fallback={<div className="h-[70vh] animate-pulse rounded-3xl bg-lavender/50" aria-hidden="true" />}>
+    <Suspense fallback={<Skeleton className="h-[70vh] rounded-3xl" />}>
       <Editor params={params} />
     </Suspense>
   );

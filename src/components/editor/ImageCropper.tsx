@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { LoadingButton } from "@/components/ui/LoadingButton";
 import { canvasToBlob } from "@/lib/image-compress";
 
 /** Sisi terpanjang hasil crop (server memperkecil lagi bila perlu). */
@@ -163,9 +164,9 @@ export function ImageCropper({ file, aspect, onCancel, onDone }: Props) {
         <button type="button" className="btn btn-outline" onClick={onCancel}>
           Batal
         </button>
-        <button type="button" className="btn btn-primary" onClick={confirm} disabled={!img || busy}>
-          {busy ? "Memproses…" : "Pakai gambar"}
-        </button>
+        <LoadingButton className="btn btn-primary" onClick={confirm} pending={busy} pendingText="Memproses…" disabled={!img}>
+          Pakai gambar
+        </LoadingButton>
       </div>
     </dialog>
   );

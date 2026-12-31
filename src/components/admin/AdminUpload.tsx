@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
+import { toast } from "@/lib/toast";
+import { LoadingButton } from "@/components/ui/LoadingButton";
 import { compressImage } from "@/lib/image-compress";
 
 /**
@@ -23,7 +25,7 @@ export function AdminUpload({
 }) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
-  const [state, setState] = useState<{ busy: boolean; msg?: string; ok?: boolean }>({ busy: false });
+  const [state, setState] = useState<{ busy: boolean; error?: string }>({ busy: false });
 
   return (
     <form
@@ -44,24 +46,25 @@ export function AdminUpload({
           }
           const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
           const body = (await res.json().catch(() => ({}))) as { error?: string };
-          if (!res.ok) return setState({ busy: false, ok: false, msg: body.error ?? "Upload gagal." });
+          if (!res.ok) return setState({ busy: false, error: body.error ?? "Upload gagal." });
           formRef.current?.reset();
-          setState({ busy: false, ok: true, msg: "Terupload ✓" });
+          setState({ busy: false });
+          toast("File berhasil diupload.");
           router.refresh();
         } catch {
-          setState({ busy: false, ok: false, msg: "Upload gagal. Periksa koneksi." });
+          setState({ busy: false, error: "Upload gagal. Periksa koneksi." });
         }
       }}
     >
       {extra}
       <div className="flex flex-wrap items-center gap-2">
         <input type="file" name="file" accept={accept} required className="w-full min-w-0 text-xs file:mr-2 file:rounded-full file:border-0 file:bg-lavender file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-ink" />
-        <button type="submit" className="btn btn-outline px-3 py-1.5 text-sm" disabled={state.busy}>
-          {state.busy ? "Mengupload…" : label}
-        </button>
-        {state.msg ? (
-          <span role={state.ok ? "status" : "alert"} className={`text-sm font-medium ${state.ok ? "text-emerald-700" : "text-accent-600"}`}>
-            {state.msg}
+        <LoadingButton type="submit" className="btn btn-outline px-3 py-1.5 text-sm" pending={state.busy} pendingText="Mengupload…">
+          {label}
+        </LoadingButton>
+        {state.error ? (
+          <span role="alert" className="text-sm font-medium text-accent-600">
+            {state.error}
           </span>
         ) : null}
       </div>

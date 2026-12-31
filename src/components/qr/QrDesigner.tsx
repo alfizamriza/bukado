@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { toast } from "@/lib/toast";
+import { LoadingButton } from "@/components/ui/LoadingButton";
 import { saveQrConfig } from "@/app/(app)/dashboard/projek/[projectId]/actions";
 import { buildQrSvg, contrastRatio, type QrConfig } from "@/lib/qr";
 import { QR_SHAPE_LABEL, QR_SHAPES, shapeAroundUnitSquare, type QrShape } from "@/lib/qr-shapes";
@@ -53,14 +55,14 @@ function download(name: string, blob: Blob) {
 /** Desain QR + unduh PNG/SVG. QR dibuat di browser dari link hadiah. */
 export function QrDesigner({ projectId, url, slug, initial, canSave }: { projectId: string; url: string; slug: string; initial: QrConfig; canSave: boolean }) {
   const [config, setConfig] = useState(initial);
-  const [saved, setSaved] = useState<"idle" | "saved" | string>("idle");
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, startSave] = useTransition();
   const svg = useMemo(() => buildQrSvg(url, config, 1024), [url, config]);
   const lowContrast = contrastRatio(config.fg, config.bg) < 3;
 
   const update = (patch: Partial<QrConfig>) => {
     setConfig((c) => ({ ...c, ...patch }));
-    setSaved("idle");
+    setSaveError(null);
   };
 
   const downloadPng = async () => {
@@ -187,26 +189,24 @@ export function QrDesigner({ projectId, url, slug, initial, canSave }: { project
 
         {canSave ? (
           <div className="flex items-center gap-3">
-            <button
-              type="button"
+            <LoadingButton
               className="btn btn-sun px-4 py-2 text-sm"
-              disabled={saving || lowContrast}
+              pending={saving}
+              pendingText="Menyimpan…"
+              disabled={lowContrast}
               onClick={() =>
                 startSave(async () => {
                   const r = await saveQrConfig({ projectId, config });
-                  setSaved(r.ok ? "saved" : r.error);
+                  setSaveError(r.ok ? null : r.error);
+                  if (r.ok) toast("Desain QR tersimpan.");
                 })
               }
             >
-              {saving ? "Menyimpan…" : "Simpan desain"}
-            </button>
-            {saved === "saved" ? (
-              <span className="text-sm font-semibold text-emerald-700" role="status">
-                Tersimpan ✓
-              </span>
-            ) : saved !== "idle" ? (
+              Simpan desain
+            </LoadingButton>
+            {saveError ? (
               <span className="text-sm font-medium text-accent-600" role="alert">
-                {saved}
+                {saveError}
               </span>
             ) : null}
           </div>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { requireUser } from "@/lib/auth";
 import { formatDateTimeWib, formatRupiah } from "@/lib/format";
 import { isOrderExpired } from "@/lib/payments/order-status";
@@ -20,7 +21,7 @@ const STATUS: Record<OrderStatus, { label: string; className: string }> = {
 
 export default function PaymentsPage() {
   return (
-    <Suspense fallback={<div className="h-60 animate-pulse rounded-3xl bg-lavender/50" aria-hidden="true" />}>
+    <Suspense fallback={<Skeleton className="h-60 rounded-3xl" />}>
       <Payments />
     </Suspense>
   );
