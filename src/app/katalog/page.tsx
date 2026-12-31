@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { CatalogSearch } from "@/components/catalog/CatalogSearch";
 import { CompactTemplateCard } from "@/components/catalog/TemplateCard";
 import { FormaHeading } from "@/components/legal/FormaHeading";
 import { FormaReveal } from "@/components/legal/FormaReveal";
 import { Reveal } from "@/components/motion/Reveal";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { filterTemplates, getCatalog } from "@/lib/catalog";
+import { getCatalog } from "@/lib/catalog";
+import { searchTemplates } from "@/lib/catalog-search";
 
 export const metadata: Metadata = {
   title: "Katalog template",
@@ -41,10 +43,14 @@ async function CatalogResults({
   const query = typeof params.q === "string" ? params.q.slice(0, 80) : "";
   const { categories, templates } = await getCatalog();
   const activeCategory = categories.find((c) => c.slug === category)?.slug;
-  const results = filterTemplates(templates, {
+  const { results, correctedQuery } = searchTemplates(templates, {
     category: activeCategory,
     query,
   });
+  const elsewhere =
+    activeCategory && !results.length
+      ? searchTemplates(templates, { query }).results.length
+      : 0;
 
   const href = (cat?: string) => {
     const sp = new URLSearchParams();
@@ -66,32 +72,19 @@ async function CatalogResults({
             lead="Semua template bisa dicoba tanpa login. Bayar hanya saat kamu mau memakainya."
           />
         </div>
-        <FormaReveal>
-          <form
-            action="/katalog"
-            method="get"
-            role="search"
-            className="flex gap-2"
-          >
-            {activeCategory ? (
-              <input type="hidden" name="kategori" value={activeCategory} />
-            ) : null}
-            <label htmlFor="q" className="sr-only">
-              Cari template
-            </label>
-            <input
-              id="q"
-              name="q"
-              type="search"
-              defaultValue={query}
-              placeholder="Cari: pernikahan, ulang tahun, rindu…"
-              className="field min-w-0"
-              maxLength={80}
-            />
-            <button type="submit" className="btn btn-primary shrink-0">
-              Cari
-            </button>
-          </form>
+        <FormaReveal className="relative z-20">
+          <CatalogSearch
+            key={`${activeCategory ?? ""}|${query}`}
+            query={query}
+            category={activeCategory}
+            items={templates.map((t) => ({
+              slug: t.slug,
+              name: t.name,
+              tagline: t.tagline,
+              description: t.description,
+              category: t.category,
+            }))}
+          />
         </FormaReveal>
       </div>
 
@@ -114,7 +107,13 @@ async function CatalogResults({
           ))}
         </nav>
         <p className="text-sm text-muted" aria-live="polite">
-          {results.length} template{query ? ` untuk “${query}”` : ""}
+          {results.length} template
+          {query ? ` untuk “${correctedQuery ?? query}”` : ""}
+          {correctedQuery ? (
+            <span className="block">
+              Tidak ada yang persis “{query}”, jadi kami tampilkan yang mirip.
+            </span>
+          ) : null}
         </p>
       </div>
 
@@ -135,6 +134,14 @@ async function CatalogResults({
           <p className="text-muted">
             Coba kata kunci lain atau lihat semua template.
           </p>
+          {elsewhere ? (
+            <Link
+              href={`/katalog?${new URLSearchParams({ q: query })}`}
+              className="btn btn-primary"
+            >
+              Cari di semua kategori ({elsewhere})
+            </Link>
+          ) : null}
           <Link href="/katalog" className="btn btn-sun">
             Lihat semua
           </Link>
