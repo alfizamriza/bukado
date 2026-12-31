@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { brand } from "@brand";
 import { LegalPage, Section, waLink } from "@/components/legal/LegalPage";
+import { MEDIA_RETENTION_DAYS } from "@/lib/projects/retention";
 
 export const metadata: Metadata = {
   title: "FAQ",
@@ -41,7 +42,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Apa yang terjadi saat masa aktif habis?",
-    a: "Link kado tidak bisa dibuka lagi. Kamu bisa memperpanjang dari dashboard. Data projek yang tidak diperpanjang dapat dihapus 30 hari setelah masa aktif berakhir.",
+    a: `Link kado tidak bisa dibuka lagi. Kamu bisa memperpanjang dari dashboard. Bila tidak diperpanjang, foto di projek dihapus permanen ${MEDIA_RETENTION_DAYS} hari setelah masa aktif berakhir. Teks, link, dan QR tetap tersimpan, jadi setelah diperpanjang kamu cukup mengunggah foto lagi. Projek yang dibeli sebelum aturan ini berlaku tetap disimpan 30 hari, kecuali sudah diperpanjang dengan aturan baru.`,
   },
   {
     q: "Apakah isi kado bisa diedit setelah dibagikan?",

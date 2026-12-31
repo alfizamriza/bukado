@@ -70,6 +70,9 @@ export type ProjectRow = {
   active_until: string | null;
   is_lifetime: boolean;
   purge_after: string | null;
+  retention_days: number;
+  purge_notice_at: string | null;
+  media_purged_at: string | null;
   disabled_at: string | null;
   disabled_reason: string | null;
   is_free_claim: boolean;
@@ -99,6 +102,7 @@ export type OrderRow = {
   payment_type: string | null;
   paid_at: string | null;
   expires_at: string;
+  retention_days: number;
   created_at: string;
   updated_at: string;
 };
@@ -162,6 +166,20 @@ export type MusicTrackRow = {
 
 export type ProjectSlugHistoryRow = { old_slug: string; project_id: string; replaced_at: string };
 export type ProjectDailyViewsRow = { project_id: string; day: string; views: number };
+/** Hasil list_media_purge: projek berakhir yang fotonya masih tersimpan. */
+export type MediaPurgeRow = {
+  project_id: string;
+  user_id: string;
+  template_id: string;
+  title: string;
+  expired_at: string;
+  purge_at: string;
+  notice_at: string | null;
+  awaiting_payment: boolean;
+  files: number;
+  bytes: number;
+};
+
 export type AdminAuditLogRow = {
   id: number;
   admin_id: string | null;
@@ -291,6 +309,9 @@ export type Database = {
         | "is_lifetime"
         | "is_free_claim"
         | "purge_after"
+        | "retention_days"
+        | "purge_notice_at"
+        | "media_purged_at"
         | "disabled_at"
         | "disabled_reason"
         | "created_at"
@@ -310,6 +331,7 @@ export type Database = {
         | "midtrans_transaction_id"
         | "payment_type"
         | "paid_at"
+        | "retention_days"
         | "created_at"
         | "updated_at"
       >;
@@ -346,6 +368,9 @@ export type Database = {
         Returns: undefined;
       };
       claim_free_template: { Args: { p_user_id: string; p_template_id: string; p_title: string; p_draft: Json }; Returns: string };
+      list_media_purge: { Args: { p_limit?: number }; Returns: MediaPurgeRow[] };
+      claim_media_purge: { Args: { p_project_id: string }; Returns: boolean };
+      list_purged_files: { Args: { p_limit?: number }; Returns: { bucket: string; id: string; path: string }[] };
       admin_stats: { Args: { p_from: string; p_to: string }; Returns: Json };
       project_editable: {
         Args: { p_is_lifetime: boolean; p_active_until: string | null; p_pending_days: number; p_publish_deadline: string | null };

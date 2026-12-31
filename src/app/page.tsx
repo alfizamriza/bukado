@@ -9,6 +9,7 @@ import { Doodle, HeroIllustration, Illustration, type DoodleName } from "@/compo
 import { Reveal } from "@/components/motion/Reveal";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { MEDIA_RETENTION_DAYS } from "@/lib/projects/retention";
 import { getCatalog, type Catalog } from "@/lib/catalog";
 import { formatRupiah } from "@/lib/format";
 import { QR_SHAPE_LABEL, QR_SHAPES } from "@/lib/qr-shapes";
@@ -151,7 +152,7 @@ export default async function HomePage() {
           </Reveal>
           <p className={s.rules}>
             <b>Aturan masa aktif:</b> dihitung sejak kamu pertama kali klik <b>Publish</b>. Kalau 30 hari setelah bayar belum publish, masa aktif berjalan
-            otomatis. Setelah habis, data disimpan 30 hari supaya bisa diperpanjang dengan link &amp; QR yang sama.
+            otomatis. Setelah habis, foto disimpan {MEDIA_RETENTION_DAYS} hari lalu dihapus. Link &amp; QR tetap sama saat diperpanjang.
           </p>
         </section>
 

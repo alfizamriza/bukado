@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { brand } from "@brand";
 import { LegalPage, Section, waLink } from "@/components/legal/LegalPage";
+import { MEDIA_RETENTION_DAYS } from "@/lib/projects/retention";
 
 export const metadata: Metadata = {
   title: "Syarat & ketentuan",
@@ -44,7 +45,11 @@ export default function TermsPage() {
         <ul className={ul}>
           <li>Untuk paket sewa, masa aktif mulai dihitung saat link kado pertama kali diterbitkan. Jika belum diterbitkan dalam 30 hari setelah pembayaran, masa aktif mulai berjalan otomatis.</li>
           <li>Selama masa aktif, isi projek dapat diedit dan link kado dapat dibuka siapa saja yang memiliki link tersebut.</li>
-          <li>Setelah masa aktif berakhir, link kado tidak lagi dapat dibuka. Masa aktif dapat diperpanjang dari dashboard. Data projek yang tidak diperpanjang dapat kami hapus 30 hari setelah masa aktif berakhir.</li>
+          <li>Setelah masa aktif berakhir, link kado tidak lagi dapat dibuka. Masa aktif dapat diperpanjang dari dashboard. </li>
+          <li>
+            Bila tidak diperpanjang, foto projek, foto photobooth, dan tanda tangan penerima dihapus permanen {MEDIA_RETENTION_DAYS} hari setelah masa aktif berakhir dan tidak dapat dikembalikan.
+            Projek yang dibeli sebelum aturan ini berlaku tetap disimpan 30 hari, kecuali sudah diperpanjang dengan aturan baru.
+          </li>
           <li>Paket Selamanya aktif selama layanan {brand.name} beroperasi.</li>
         </ul>
       </Section>

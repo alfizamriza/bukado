@@ -201,7 +201,7 @@ pernah tidak sinkron.
 | `publish_project(project_id)` security definer | cek kepemilikan, cek hak (pending_days > 0 atau masih aktif), cek `publish_deadline`, salin `draft_data` → `published_data`, mulai masa aktif di publish pertama, kunci slug |
 | `increment_view(project_id)` | upsert `project_daily_views` |
 | `start_overdue_projects()` + pg_cron per jam | projek lunas yang belum publish sampai `publish_deadline` → masa aktif dimulai otomatis: `active_until = publish_deadline + pending_days` (status juga dihitung *lazy* saat link/dashboard dibuka, jadi tidak bergantung jadwal cron) |
-| `purge_expired_projects()` + pg_cron harian | hapus projek, riwayat slug & file media yang `purge_after < now()` (projek Selamanya tidak pernah di-purge) |
+| `list_media_purge()`, `claim_media_purge()` + Vercel Cron harian | hapus foto (bukan projek) setelah masa simpan lewat; lihat `docs/panduan-hapus-foto.md` |
 | `project_status` (view / fungsi) | menghitung status (lihat 3.3) |
 
 ### 2.4 RLS (semua tabel `enable row level security`)

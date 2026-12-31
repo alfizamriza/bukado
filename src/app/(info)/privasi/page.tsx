@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { brand } from "@brand";
 import { LegalPage, Section, waLink } from "@/components/legal/LegalPage";
+import { MEDIA_RETENTION_DAYS } from "@/lib/projects/retention";
 
 export const metadata: Metadata = {
   title: "Kebijakan privasi",
@@ -75,7 +76,11 @@ export default function PrivacyPage() {
           <li>Data dikirim melalui koneksi terenkripsi (HTTPS). Akses data dibatasi per akun di tingkat basis data.</li>
           <li>Tanda tangan penerima disimpan di penyimpanan privat dan hanya dapat diunduh pemilik projek melalui link sementara.</li>
           <li>
-            Isi projek sewa yang tidak diperpanjang dapat kami hapus 30 hari setelah masa aktif berakhir. Data transaksi disimpan selama dibutuhkan untuk pencatatan keuangan dan
+            Foto projek sewa, foto photobooth, dan tanda tangan penerima dihapus permanen {MEDIA_RETENTION_DAYS} hari setelah masa aktif berakhir bila projek tidak diperpanjang.
+            Projek yang dibeli sebelum aturan ini berlaku tetap disimpan 30 hari, kecuali sudah diperpanjang dengan aturan baru.
+          </li>
+          <li>
+            Data transaksi disimpan selama dibutuhkan untuk pencatatan keuangan dan
             kewajiban hukum.
           </li>
         </ul>
