@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { LogoMark } from "@/components/brand/Logo";
+import { requireUser } from "@/lib/auth";
 import { getCatalog } from "@/lib/catalog";
 import { getDemoMusic } from "@/lib/demo-music";
 import { templateFontVariables } from "@/templates/fonts";
@@ -14,7 +15,11 @@ export async function generateMetadata({ params }: PageProps<"/demo/[slug]">): P
   return { title: t ? `Demo ${t.name}` : "Demo", robots: { index: false } };
 }
 
-/** Demo template dengan data contoh, tanpa login. */
+/**
+ * Demo template dengan data contoh, wajib login.
+ * Dikunci di sini, bukan di proxy: judul dan gambar pratinjau (WhatsApp) link demo
+ * tetap terbaca, sedangkan isi demo baru dikirim setelah sesi terverifikasi.
+ */
 export default function DemoPage({ params }: PageProps<"/demo/[slug]">) {
   return (
     <Suspense fallback={<div className="min-h-screen animate-pulse bg-lavender/40" aria-hidden="true" />}>
@@ -28,6 +33,7 @@ async function Demo({ params }: Pick<PageProps<"/demo/[slug]">, "params">) {
   const template = (await getCatalog()).templates.find((t) => t.slug === slug);
   const def = template ? getTemplateDefinition(template.componentKey) : undefined;
   if (!template || !def) notFound();
+  await requireUser(`/demo/${template.slug}`);
   const { Component } = def;
   // Musik demo pilihan admin (Spotify / pustaka), atau musik bawaan orisinal.
   const music = def.music ? await getDemoMusic(template.id, def.key) : { musicUrl: null, spotify: null };
