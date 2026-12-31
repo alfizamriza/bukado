@@ -92,7 +92,7 @@ export function BuyForm({ slug, template, packages, rules, paymentReady, extendP
                 className={`relative cursor-pointer rounded-3xl p-5 transition ${
                   active
                     ? p.isLifetime
-                      ? "bg-[#FFF4DC] shadow-[0_6px_0_var(--brand-sun-600)] ring-4 ring-sun"
+                      ? "bg-paper shadow-[0_6px_0_var(--brand-sun-600)] ring-4 ring-sun"
                       : "bg-primary text-white shadow-[0_6px_0_var(--brand-primary-900)]"
                     : "bg-white shadow-[0_6px_0_var(--brand-lavender)] hover:-translate-y-1"
                 }`}
@@ -102,7 +102,7 @@ export function BuyForm({ slug, template, packages, rules, paymentReady, extendP
                   <span className="absolute right-4 top-4 rounded-full bg-accent px-2.5 py-0.5 font-heading text-xs font-extrabold text-ink">-{p.discountPercent}%</span>
                 ) : null}
                 {best && !active ? <span className="text-xs font-bold uppercase tracking-widest text-accent-600">Paling populer</span> : null}
-                <span className={`block font-heading text-3xl font-extrabold ${active && !p.isLifetime ? "text-sun" : p.isLifetime ? "text-sun-600" : "text-primary"}`}>
+                <span className={`block font-heading text-3xl font-extrabold ${active && !p.isLifetime ? "text-white" : "text-primary"}`}>
                   {p.name}
                 </span>
                 {q ? (

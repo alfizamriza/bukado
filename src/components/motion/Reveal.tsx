@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ElementType, type ReactNode } from "react";
 
-export type RevealVariant = "up" | "pop" | "drop" | "left" | "right" | "fade" | "tilt";
+export type RevealVariant = "up" | "pop" | "drop" | "left" | "right" | "fade" | "tilt" | "grow";
 
 const hidden: Record<RevealVariant, string> = {
   up: "translateY(56px)",
@@ -12,6 +12,8 @@ const hidden: Record<RevealVariant, string> = {
   right: "translateX(70px)",
   fade: "none",
   tilt: "translateY(120px) rotate(-10deg) scale(0.9)",
+  /** Tumbuh dari bawah; pakai bersama transform-origin: bottom. */
+  grow: "scaleY(0.05)",
 };
 
 /** Hook: true sekali saat elemen masuk viewport (lalu berhenti mengamati). */

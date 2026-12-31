@@ -4,7 +4,7 @@
   z-index: 100;
   display: grid;
   place-items: center;
-  background: var(--brand-primary);
+  background: var(--brand-primary-900);
   animation: intro-out 0.45s ease 1.6s forwards;
 }
 
@@ -41,7 +41,7 @@
   margin: 0;
   text-align: center;
   color: #fff;
-  font: 800 1.4rem var(--font-heading), sans-serif;
+  font: 400 2rem var(--font-patrick), cursive;
   opacity: 0;
   animation: fade 0.5s ease 0.8s forwards;
 }

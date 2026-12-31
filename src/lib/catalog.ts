@@ -2,6 +2,8 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient, storagePublicUrl } from "@/lib/supabase/public";
 
+export { filterTemplates, normalizeSearch } from "@/lib/catalog-search";
+
 export const CATALOG_TAG = "catalog";
 
 export type CatalogCategory = {
@@ -98,25 +100,4 @@ export async function getCatalog(): Promise<Catalog> {
   }));
 
   return { categories, templates };
-}
-
-/** Normalisasi untuk pencarian: huruf kecil, tanpa diakritik, spasi tunggal. */
-export function normalizeSearch(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-/** Filter katalog berdasarkan kategori dan kata kunci (semua kata harus cocok). */
-export function filterTemplates(templates: CatalogTemplate[], opts: { category?: string; query?: string }): CatalogTemplate[] {
-  const words = normalizeSearch(opts.query ?? "").split(" ").filter(Boolean);
-  return templates.filter((t) => {
-    if (opts.category && t.category.slug !== opts.category) return false;
-    if (!words.length) return true;
-    const haystack = normalizeSearch([t.name, t.tagline, t.description, t.category.name].filter(Boolean).join(" "));
-    return words.every((w) => haystack.includes(w));
-  });
 }

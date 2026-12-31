@@ -12,11 +12,6 @@
   --fq-accent: var(--brand-accent);
   --fq-line: color-mix(in srgb, var(--brand-primary) 16%, transparent);
   --fq-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  color: var(--fq-ink);
-  background:
-    radial-gradient(circle at 8% 0%, color-mix(in srgb, var(--brand-lavender) 70%, transparent), transparent 38%),
-    radial-gradient(circle at 100% 30%, color-mix(in srgb, var(--brand-sun) 14%, transparent), transparent 30%),
-    var(--brand-bg);
 }
 
 .fq-page ::selection {
@@ -30,7 +25,7 @@
 }
 
 .fq-section {
-  padding: 85px 0 95px;
+  padding: 64px 0 80px;
 }
 
 .fq-grid {
@@ -55,9 +50,7 @@
   align-items: center;
   gap: 10px;
   color: var(--fq-muted);
-  font: 600 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font: 400 18px/1.2 var(--font-patrick), sans-serif;
 }
 
 .fq-eyebrow::before {
@@ -71,16 +64,16 @@
 .fq-title {
   margin: 21px 0;
   color: var(--fq-ink);
-  font-size: 46px;
-  font-weight: 800;
-  letter-spacing: -0.055em;
-  line-height: 1.08;
+  font-size: 54px;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1;
 }
 
 .fq-title em {
   color: var(--brand-primary);
-  font: inherit;
-  letter-spacing: inherit;
+  font: 400 0.95em / 1 var(--font-patrick), cursive;
+  letter-spacing: 0;
 }
 
 .fq-lead {
@@ -201,7 +194,7 @@
 }
 
 .fq-answer a {
-  color: var(--brand-primary);
+  color: var(--brand-primary-600);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -290,7 +283,7 @@
   }
 
   .fq-title {
-    font-size: 38px;
+    font-size: 44px;
   }
 
   .fq-nav {

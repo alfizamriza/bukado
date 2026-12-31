@@ -1,13 +1,12 @@
-import { Outfit, Playwrite_NZ_Guides } from "next/font/google";
+import { Instrument_Serif, Outfit, Patrick_Hand, Playwrite_NZ_Guides } from "next/font/google";
 
 /*
  * Font brand (lihat brand.fonts di bukado.config.ts).
  * next/font mewajibkan import statis, jadi saat mengganti font di
  * bukado.config.ts, ganti juga import di file ini.
  *
- * Judul dan isi sama-sama Outfit; kesan mewahnya datang dari kontras bobot:
- * judul ExtraBold (800) dengan tracking rapat, isi Regular (400) yang lega.
- * Kedua instance memakai file font yang sama, jadi browser hanya mengunduh sekali.
+ * Judul: Instrument Serif. Tombol, menu, dan catatan: Patrick Hand (tulisan
+ * tangan). Teks biasa, angka, dan label kecil tetap Outfit.
  */
 const heading = Outfit({
   subsets: ["latin"],
@@ -23,6 +22,20 @@ const body = Outfit({
   display: "swap",
 });
 
+const display = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-serif-display",
+  display: "swap",
+});
+
+const hand = Patrick_Hand({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-patrick",
+  display: "swap",
+});
+
 /** Font tulisan tangan khusus wordmark "Bukado" di logo. */
 const wordmark = Playwrite_NZ_Guides({
   weight: "400",
@@ -30,4 +43,4 @@ const wordmark = Playwrite_NZ_Guides({
   display: "swap",
 });
 
-export const fontVariables = `${heading.variable} ${body.variable} ${wordmark.variable}`;
+export const fontVariables = [heading, body, display, hand, wordmark].map((f) => f.variable).join(" ");

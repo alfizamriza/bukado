@@ -34,7 +34,7 @@ async function Demo({ params }: Pick<PageProps<"/demo/[slug]">, "params">) {
   const data = music.spotify ? { ...def.sample, theme: { ...def.sample.theme, music: null, spotify: music.spotify } } : def.sample;
 
   return (
-    <div className={templateFontVariables}>
+    <div className={`kado-pelanggan ${templateFontVariables}`}>
       <Component data={data} mode="demo" musicUrl={music.musicUrl} />
       {/* Bilah aksi demo */}
       <div className="fixed inset-x-0 bottom-0 z-50 flex justify-center px-3 pb-3">

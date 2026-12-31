@@ -37,14 +37,14 @@ export function GiftIntro({
             cx="100"
             cy="90"
             r="7"
-            fill="var(--brand-sun)"
+            fill="var(--brand-bg)"
             style={{ "--x": "-90px", "--y": "-80px" } as React.CSSProperties}
           />
           <circle
             cx="100"
             cy="90"
             r="5"
-            fill="var(--brand-accent)"
+            fill="var(--brand-primary)"
             style={{ "--x": "80px", "--y": "-100px" } as React.CSSProperties}
           />
           <rect
@@ -60,7 +60,7 @@ export function GiftIntro({
             y="86"
             width="8"
             height="8"
-            fill="var(--brand-sun)"
+            fill="var(--brand-bg)"
             style={{ "--x": "-110px", "--y": "-10px" } as React.CSSProperties}
           />
           <circle
@@ -74,7 +74,7 @@ export function GiftIntro({
             cx="100"
             cy="90"
             r="4"
-            fill="var(--brand-accent)"
+            fill="var(--brand-primary)"
             style={{ "--x": "-50px", "--y": "-120px" } as React.CSSProperties}
           />
         </g>
@@ -85,8 +85,8 @@ export function GiftIntro({
             width="120"
             height="80"
             rx="8"
-            fill="var(--brand-sun)"
-            stroke="var(--brand-ink)"
+            fill="var(--brand-bg)"
+            stroke="var(--brand-primary-900)"
             strokeWidth="6"
           />
           <rect
@@ -94,23 +94,23 @@ export function GiftIntro({
             y="100"
             width="24"
             height="80"
-            fill="var(--brand-accent)"
-            stroke="var(--brand-ink)"
+            fill="var(--brand-primary)"
+            stroke="var(--brand-primary-900)"
             strokeWidth="6"
           />
         </g>
         <g className={styles.lid}>
           <path
             d="M100 74 C82 46 54 50 60 66 C63 74 82 76 100 74 Z"
-            fill="var(--brand-accent)"
-            stroke="var(--brand-ink)"
+            fill="var(--brand-primary)"
+            stroke="var(--brand-primary-900)"
             strokeWidth="6"
             strokeLinejoin="round"
           />
           <path
             d="M100 74 C118 46 146 50 140 66 C137 74 118 76 100 74 Z"
-            fill="var(--brand-accent)"
-            stroke="var(--brand-ink)"
+            fill="var(--brand-primary)"
+            stroke="var(--brand-primary-900)"
             strokeWidth="6"
             strokeLinejoin="round"
           />
@@ -120,8 +120,8 @@ export function GiftIntro({
             width="140"
             height="30"
             rx="8"
-            fill="var(--brand-sun)"
-            stroke="var(--brand-ink)"
+            fill="var(--brand-bg)"
+            stroke="var(--brand-primary-900)"
             strokeWidth="6"
           />
           <rect
@@ -129,8 +129,8 @@ export function GiftIntro({
             y="74"
             width="24"
             height="30"
-            fill="var(--brand-accent)"
-            stroke="var(--brand-ink)"
+            fill="var(--brand-primary)"
+            stroke="var(--brand-primary-900)"
             strokeWidth="6"
           />
         </g>

@@ -14,12 +14,18 @@
   --color-sun: var(--brand-sun);
   --color-sun-600: var(--brand-sun-600);
   --color-bg: var(--brand-bg);
+  --color-paper: var(--brand-paper);
   --color-lavender: var(--brand-lavender);
   --color-ink: var(--brand-ink);
   --color-muted: var(--brand-muted);
 
+  /* text-primary memakai merah yang lebih gelap supaya terbaca di atas kertas. */
+  --text-color-primary: var(--brand-primary-600);
+
   --font-heading: var(--font-heading);
   --font-sans: var(--font-body);
+  --font-display: var(--font-serif-display);
+  --font-hand: var(--font-patrick);
 
   --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -29,19 +35,27 @@
     color: var(--brand-ink);
     background: var(--brand-bg);
   }
+  /* Halaman berlatar arang: warnai juga area di luar konten (overscroll). */
+  html:has(.meja) {
+    background: var(--brand-primary-900);
+    scroll-behavior: smooth;
+    /* Sisakan ruang untuk header yang menempel di atas. */
+    scroll-padding-top: 92px;
+  }
   body {
     font-family: var(--font-body), system-ui, sans-serif;
     font-weight: 400;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
-  /* Outfit: judul ExtraBold rapat, isi Regular lega — kontras bobot yang memberi kesan premium. */
   h1,
   h2,
   h3 {
-    font-family: var(--font-heading), system-ui, sans-serif;
-    font-weight: 800;
-    letter-spacing: -0.035em;
+    font-family: var(--font-serif-display), Georgia, serif;
+    font-weight: 400;
+    /* Instrument Serif hanya punya bobot 400: jangan ditebalkan paksa oleh browser. */
+    font-synthesis-weight: none;
+    letter-spacing: -0.01em;
     line-height: 1.05;
   }
   strong,
@@ -49,33 +63,57 @@
     font-weight: 700;
   }
   :focus-visible {
-    outline: 3px solid var(--brand-sun);
+    outline: 3px solid var(--brand-primary);
     outline-offset: 2px;
+  }
+
+  /*
+   * Kado pelanggan (halaman publik, demo, pratinjau) punya desain sendiri.
+   * Nilai dasarnya dikunci di sini supaya rebrand situs tidak mengubahnya.
+   */
+  html:has(.kado-pelanggan) {
+    background: #fbf7ff;
+  }
+  .kado-pelanggan {
+    color: #1e1833;
+  }
+  .kado-pelanggan :is(h1, h2, h3) {
+    font-family: var(--font-heading), system-ui, sans-serif;
+    font-weight: 800;
+    font-synthesis-weight: auto;
+    letter-spacing: -0.035em;
+  }
+  .kado-pelanggan :focus-visible {
+    outline-color: #ffb547;
   }
 }
 
 @layer components {
-  /* Tombol pil dengan bayangan solid ("3D") sesuai arah desain 7.1 */
+  /* Tombol bergaya goresan tangan. */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 9999px;
-    padding: 0.8rem 1.5rem;
-    font-weight: 700;
-    font-size: 0.95rem;
+    border: 2px solid transparent;
+    border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+    padding: 0.8rem 1.4rem;
+    font-family: var(--font-patrick), var(--font-body), sans-serif;
+    font-weight: 400;
+    font-size: 1rem;
+    /* Patrick Hand kecil; samakan tinggi hurufnya dengan Outfit. */
+    font-size-adjust: 0.52;
     line-height: 1;
     transition:
       transform 0.2s var(--ease-pop),
-      box-shadow 0.2s,
-      opacity 0.2s;
+      filter 0.2s;
+    cursor: pointer;
   }
   .btn:hover:not(:disabled) {
-    transform: translateY(-3px);
+    transform: rotate(-1.5deg) scale(1.03);
   }
   .btn:active:not(:disabled) {
-    transform: translateY(1px);
+    transform: scale(0.98);
   }
   .btn:disabled {
     opacity: 0.6;
@@ -84,43 +122,37 @@
   .btn-primary {
     background: var(--brand-primary);
     color: #fff;
-    box-shadow: 0 5px 0 var(--brand-primary-900);
   }
   .btn-sun {
     background: var(--brand-sun);
     color: var(--brand-ink);
-    box-shadow: 0 5px 0 var(--brand-sun-600);
   }
   .btn-pink {
     background: var(--brand-accent);
     color: var(--brand-ink);
-    box-shadow: 0 5px 0 var(--brand-accent-600);
   }
   .btn-outline {
-    background: #fff;
-    color: var(--brand-ink);
-    box-shadow:
-      inset 0 0 0 2px var(--brand-lavender),
-      0 5px 0 var(--brand-lavender);
+    border-color: var(--brand-primary);
+    color: var(--brand-primary-600);
   }
+  /* Di atas arang; garisnya mengikuti warna teks. */
   .btn-ghost {
-    background: rgb(255 255 255 / 0.14);
-    color: #fff;
-    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.5);
+    border-color: currentColor;
+    color: var(--brand-bg);
   }
 
   .card {
-    background: #fff;
-    border-radius: 1.4rem;
+    background: var(--brand-paper);
+    border-radius: 1.1rem;
     box-shadow:
-      0 10px 0 var(--brand-lavender),
-      0 20px 30px rgb(20 10 60 / 0.12);
+      0 0 0 1px var(--brand-lavender),
+      0 10px 22px rgb(42 33 28 / 0.1);
   }
 
   .field {
     width: 100%;
-    border-radius: 0.9rem;
-    border: 2px solid var(--brand-lavender);
+    border-radius: 0.9rem 1.1rem 0.8rem 1.2rem;
+    border: 2px solid var(--brand-sun-600);
     background: #fff;
     padding: 0.75rem 1rem;
     font-size: 1rem;
@@ -132,13 +164,108 @@
     border-color: var(--brand-primary);
   }
 
-  .title-shadow {
-    text-shadow: 0 5px 0 var(--brand-primary-900);
+  /* ---------- Meja kado: latar arang + strip perangko di tepi ---------- */
+  .meja {
+    position: relative;
+    background: var(--brand-primary-900);
+    color: var(--brand-bg);
+  }
+  @media (min-width: 1180px) {
+    .meja {
+      padding-inline: 76px;
+    }
+    .meja::before,
+    .meja::after {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      left: 0;
+      z-index: 41;
+      width: 52px;
+      background: var(--brand-primary);
+      mask: url("/brand/meja/perangko.webp") 0 0 / 52px 660px repeat-y;
+      pointer-events: none;
+    }
+    .meja::after {
+      left: auto;
+      right: 0;
+      mask-position: 0 -165px;
+    }
   }
 
-  .bg-dots {
-    background-image: radial-gradient(rgb(255 255 255 / 0.12) 2px, transparent 3px);
+  /* Header menyusut setelah halaman digulir; garis merah menunjukkan posisi baca (HomeMotion). */
+  html[data-scrolled] .site-header {
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+  }
+  html[data-scrolled] .site-header > div {
+    padding-block: 0.5rem;
+  }
+  .site-header::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: var(--brand-primary);
+    transform: scaleX(var(--scroll-progress, 0));
+    transform-origin: left;
+  }
+
+  /* Lembar surat berbingkai merah. */
+  .sheet {
+    background: var(--brand-bg);
+    color: var(--brand-ink);
+    border: 8px solid var(--brand-primary);
+    border-radius: 26px;
+  }
+  @media (min-width: 701px) {
+    .sheet {
+      border-width: 12px;
+      border-radius: 34px;
+    }
+  }
+  .paper-grid {
+    background-image:
+      linear-gradient(#b9b3cc 1px, transparent 1px),
+      linear-gradient(90deg, #b9b3cc 1px, transparent 1px);
     background-size: 34px 34px;
+    background-position: -1px -1px;
+  }
+
+  /* Coretan satu warna: gambar dipakai sebagai mask, warnanya mengikuti teks. */
+  .doodle {
+    display: block;
+    background: currentColor;
+    mask: var(--doodle) center / contain no-repeat;
+  }
+
+  /* ---------- Polaroid template ---------- */
+  .polaroid {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 0.7rem 0.7rem 0.9rem;
+    border-radius: 5px;
+    background: var(--brand-paper);
+    color: var(--brand-ink);
+    box-shadow: 0 10px 24px rgb(0 0 0 / 0.3);
+    transform: rotate(var(--tilt, 0deg));
+    transition: transform 0.25s;
+  }
+  .polaroid:hover {
+    transform: translateY(-6px);
+  }
+  .polaroid::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    z-index: 1;
+    width: 78px;
+    height: 24px;
+    margin-left: -39px;
+    background: color-mix(in srgb, var(--brand-sun) 85%, transparent);
+    transform: rotate(var(--tape, -3deg));
   }
 }
 

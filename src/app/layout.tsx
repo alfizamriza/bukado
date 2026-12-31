@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: brand.colors.primary,
+  themeColor: brand.colors["primary-900"],
 };
 
 /** Warna brand → CSS variable --brand-*, dipetakan ke Tailwind di globals.css. */
@@ -32,7 +32,7 @@ const brandVars = Object.fromEntries(
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // suppressHydrationWarning: skrip intro menambah class pada <html> sebelum hidrasi.
-    <html lang="id" className={`${fontVariables} h-full`} style={brandVars} suppressHydrationWarning>
+    <html lang="id" className={`${fontVariables} h-full`} style={brandVars} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         {/* Dijalankan saat HTML di-parse, sebelum paint pertama: sembunyikan intro bila sudah pernah dilihat. */}
         <script dangerouslySetInnerHTML={{ __html: introSeenScript }} />

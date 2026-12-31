@@ -50,11 +50,11 @@ export function LegalPage({
 }) {
   const heading = HEADINGS[current];
   return (
-    <div className="fq-page flex min-h-screen flex-col">
+    <div className="fq-page meja flex min-h-screen flex-col">
       <SiteHeader />
-      <main className="flex-1">
-        <section className="fq-section fq-wrap">
-          <div className="fq-grid">
+      <main className="flex-1 px-3 pb-20 pt-3 sm:px-4">
+        <section className="sheet fq-section mx-auto max-w-[1112px]">
+          <div className="fq-wrap fq-grid">
             <div className="fq-intro">
               <FormaHeading eyebrow={heading.eyebrow} title={`${title}.`} emphasis={heading.emphasis} lead={intro} />
               <FormaReveal>

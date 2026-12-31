@@ -74,7 +74,7 @@ async function Project({ params }: Pick<PageProps<"/dashboard/projek/[projectId]
               : "Menunggu pembayaran";
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <Link href="/dashboard" className="text-sm font-semibold text-primary hover:underline">
@@ -99,7 +99,7 @@ async function Project({ params }: Pick<PageProps<"/dashboard/projek/[projectId]
         </div>
       </header>
 
-      <section className="card grid gap-3 p-5">
+      <section className="card grid grid-cols-[minmax(0,1fr)] gap-3 p-5">
         <h2 className="font-heading text-xl font-extrabold">Link kado</h2>
         {url ? (
           <>
