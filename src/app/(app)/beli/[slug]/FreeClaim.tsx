@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { MEDIA_RETENTION_DAYS } from "@/lib/projects/retention";
 import { Alert, SubmitButton } from "@/components/ui/form";
 import { claimFreeTemplate } from "../actions";
 
@@ -16,7 +17,7 @@ export function FreeClaim({ slug, freeDays, existingProjectId }: { slug: string;
         <li>
           {freeDays ? (
             <>
-              Masa aktif <b className="text-ink">{freeDays} hari</b>, dihitung sejak pertama kali Publish (otomatis berjalan bila 30 hari belum publish). Bisa diperpanjang dengan bayar.
+              Masa aktif <b className="text-ink">{freeDays} hari</b>, dihitung sejak pertama kali Publish (otomatis berjalan bila 30 hari belum publish). Bisa diperpanjang dengan bayar. Foto dihapus permanen {MEDIA_RETENTION_DAYS} hari setelah masa aktif habis.
             </>
           ) : (
             <>

@@ -12,6 +12,7 @@ import { BOOTH_TEMPLATE_KEY, listBoothStrips } from "@/lib/booth/server";
 import { JANJI_TEMPLATE_KEY, listJanjiResponses } from "@/lib/janji/server";
 import { formatDateTimeWib, formatDateWib, requestTimeMs } from "@/lib/format";
 import { getOrigin } from "@/lib/origin";
+import { photoStatus } from "@/lib/projects/retention";
 import { loadOwnProject } from "@/lib/projects/server";
 import { parseQrConfig } from "@/lib/qr";
 import { createClient } from "@/lib/supabase/server";
@@ -39,10 +40,11 @@ async function Project({ params }: Pick<PageProps<"/dashboard/projek/[projectId]
   const now = requestTimeMs();
   const since = wibDate(now - 29 * DAY_MS);
   // RLS: hanya data projek milik user.
-  const [{ data: views }, { data: history }, { data: extra }] = await Promise.all([
+  const [{ data: views }, { data: history }, { data: extra }, { data: photo }] = await Promise.all([
     supabase.from("project_daily_views").select("day, views").eq("project_id", projectId).gte("day", since),
     supabase.from("project_slug_history").select("old_slug, replaced_at").eq("project_id", projectId).order("replaced_at", { ascending: false }),
-    supabase.from("projects").select("qr_config, first_published_at, purge_after").eq("id", projectId).single(),
+    supabase.from("projects").select("qr_config, first_published_at").eq("id", projectId).single(),
+    supabase.from("projects").select("retention_days, purge_notice_at, media_purged_at").eq("id", projectId).single(),
   ]);
 
   const byDay = new Map((views ?? []).map((v) => [v.day, v.views]));
@@ -69,10 +71,12 @@ async function Project({ params }: Pick<PageProps<"/dashboard/projek/[projectId]
         : access.state === "lifetime"
           ? "Aktif selamanya"
           : access.state === "expired"
-            ? `Berakhir ${formatDateWib(access.activeUntil)}${extra?.purge_after ? ` · data dihapus ${formatDateWib(extra.purge_after)} bila tidak diperpanjang` : ""}`
+            ? `Berakhir ${formatDateWib(access.activeUntil)}`
             : access.state === "disabled"
               ? "Dinonaktifkan admin"
               : "Menunggu pembayaran";
+
+  const photos = photo ? photoStatus(access, photo, Boolean(project.lastPublishedAt && !project.publishedData)) : null;
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
@@ -99,6 +103,16 @@ async function Project({ params }: Pick<PageProps<"/dashboard/projek/[projectId]
           ) : null}
         </div>
       </header>
+
+      {photos ? (
+        <p role="status" className="rounded-2xl border border-sun bg-sun/20 px-4 py-3 text-ink">
+          {photos.kind === "scheduled"
+            ? `Foto di projek ini dihapus permanen mulai ${formatDateWib(photos.at)} bila tidak diperpanjang.`
+            : photos.kind === "purged"
+              ? `Foto di projek ini sudah dihapus ${formatDateWib(photos.at)}. Teks, link, dan QR masih tersimpan. Perpanjang untuk mengunggah foto lagi.`
+              : "Foto di projek ini sudah dihapus saat masa aktifnya habis. Unggah foto lagi di editor, lalu klik Publish supaya link kado bisa dibuka."}
+        </p>
+      ) : null}
 
       <section className="card grid grid-cols-[minmax(0,1fr)] gap-3 p-5">
         <h2 className="font-heading text-xl font-extrabold">Link kado</h2>

@@ -41,6 +41,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
     title: "Sistem",
     items: [
       { href: "/admin/pengguna", label: "Pengguna", icon: icon("M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 20v-1a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75") },
+      { href: "/admin/foto", label: "Hapus foto", icon: icon("M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5") },
       { href: "/admin/log", label: "Log aktivitas", icon: icon("M12 8v4l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z") },
     ],
   },

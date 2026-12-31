@@ -68,6 +68,15 @@ export function spotifyEnv(): { clientId: string; clientSecret: string } | null 
   return clientId && clientSecret ? { clientId, clientSecret } : null;
 }
 
+/**
+ * Penghapusan foto terjadwal. secret kosong = endpoint cron ditolak.
+ * enabled=false (bawaan) = hanya mencatat, tidak ada yang dihapus atau dikirimi email.
+ */
+export function photoPurgeEnv(): { secret: string | null; enabled: boolean } {
+  const secret = process.env.CRON_SECRET?.trim() ?? "";
+  return { secret: secret.length >= 16 ? secret : null, enabled: process.env.PHOTO_PURGE_ENABLED?.trim() === "true" };
+}
+
 export type SmtpEnv = { host: string; port: number; user: string; pass: string; from: string };
 
 /** SMTP untuk email ke pelanggan (opsional). null = fitur email dinonaktifkan. */
