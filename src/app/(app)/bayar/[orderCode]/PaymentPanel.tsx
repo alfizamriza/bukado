@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { LogoMark } from "@/components/brand/Logo";
 import type { OrderStatus } from "@/lib/supabase/database.types";
 import { getOrderStatus } from "../actions";
+import { DokuFrame } from "./DokuFrame";
 
 type Props = {
   orderCode: string;
@@ -20,7 +21,7 @@ type Props = {
 };
 
 /**
- * Tombol ke halaman bayar DOKU + status pembayaran. Status diambil dengan
+ * Form bayar DOKU di halaman ini + status pembayaran. Status diambil dengan
  * polling ke server (DB diisi notifikasi DOKU / Check Status API di server),
  * BUKAN dari redirect browser yang bisa dipalsukan.
  */
@@ -86,23 +87,25 @@ export function PaymentPanel({ orderCode, initialStatus, initialExpired, payment
   }
 
   return (
-    <section className="card grid justify-items-center gap-4 px-6 py-10 text-center" aria-live="polite">
-      <span className="relative grid h-16 w-16 place-items-center" aria-hidden="true">
-        <span className="absolute inset-0 animate-ping rounded-full bg-lavender" />
-        <LogoMark size={56} />
-      </span>
+    <section className="card grid justify-items-center gap-4 overflow-hidden py-6 text-center sm:px-6" aria-live="polite">
       <h2 className="text-2xl font-extrabold text-ink">Selesaikan pembayaran</h2>
-      <p className="max-w-sm text-sm text-muted">
+      <p className="max-w-sm px-4 text-sm text-muted">
         Bayar sebelum {expiresLabel} WIB. Setelah membayar, halaman ini otomatis berubah saat pembayaran kami terima.
       </p>
       {ready && paymentUrl ? (
-        <a href={paymentUrl} className="btn btn-primary" rel="noopener noreferrer">
-          Bayar sekarang
-        </a>
+        <>
+          <DokuFrame paymentUrl={paymentUrl} />
+          <p className="text-sm text-muted">
+            Form tidak muncul?{" "}
+            <a href={paymentUrl} className="font-semibold text-primary underline" rel="noopener noreferrer">
+              Buka di halaman DOKU
+            </a>
+          </p>
+        </>
       ) : (
         <p className="text-sm text-accent-600">Pembayaran belum bisa dibuka (konfigurasi DOKU belum lengkap).</p>
       )}
-      <p className="text-xs text-muted">QRIS, e-wallet, virtual account, dan kartu — diproses aman oleh DOKU.</p>
+      <p className="px-4 text-xs text-muted">QRIS, e-wallet, virtual account, dan kartu — diproses aman oleh DOKU.</p>
     </section>
   );
 }
