@@ -1,18 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { LogoMark } from "@/components/brand/Logo";
+import { METHODS, type MethodId, type MethodOption } from "@/lib/payments/methods";
 import type { OrderStatus } from "@/lib/supabase/database.types";
-import { getOrderStatus } from "../actions";
+import { chooseMethod, getOrderStatus } from "../actions";
 import { DokuFrame } from "./DokuFrame";
+import { MethodPicker } from "./MethodPicker";
+
+/** Form DOKU yang sudah dibuka untuk jenis metode pilihan pelanggan. */
+type Form = { method: MethodId; paymentUrl: string };
 
 type Props = {
   orderCode: string;
   initialStatus: OrderStatus;
   initialExpired: boolean;
-  /** URL halaman bayar DOKU Checkout (dibuat server saat order dibuat). */
-  paymentUrl: string | null;
+  methods: MethodOption[];
+  /** null = pelanggan belum memilih metode. */
+  initialForm: Form | null;
   /** Sudah diformat di server (WIB). */
   expiresLabel: string;
   /** Tujuan tombol setelah lunas. */
@@ -21,13 +27,33 @@ type Props = {
 };
 
 /**
- * Form bayar DOKU di halaman ini + status pembayaran. Status diambil dengan
+ * Pilih metode, lalu form bayar DOKU di halaman ini + status pembayaran. Status diambil dengan
  * polling ke server (DB diisi notifikasi DOKU / Check Status API di server),
  * BUKAN dari redirect browser yang bisa dipalsukan.
  */
-export function PaymentPanel({ orderCode, initialStatus, initialExpired, paymentUrl, expiresLabel, editorHref, ready }: Props) {
+export function PaymentPanel({ orderCode, initialStatus, initialExpired, methods, initialForm, expiresLabel, editorHref, ready }: Props) {
   const [status, setStatus] = useState<OrderStatus>(initialStatus);
   const [expired, setExpired] = useState(initialExpired);
+
+  const [form, setForm] = useState<Form | null>(initialForm);
+  const [picking, setPicking] = useState(!initialForm);
+  const [changed, setChanged] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [opening, startOpening] = useTransition();
+
+  const choose = (id: MethodId) => {
+    setError(null);
+    startOpening(async () => {
+      const res = await chooseMethod(orderCode, id).catch(() => ({ ok: false as const, error: "Gagal membuka pembayaran. Periksa koneksi lalu coba lagi." }));
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
+      setChanged(form !== null);
+      setForm({ method: res.method, paymentUrl: res.paymentUrl });
+      setPicking(false);
+    });
+  };
 
   const pending = status === "pending" && !expired;
 
@@ -88,24 +114,43 @@ export function PaymentPanel({ orderCode, initialStatus, initialExpired, payment
 
   return (
     <section className="card grid justify-items-center gap-4 overflow-hidden py-6 text-center sm:px-6" aria-live="polite">
-      <h2 className="text-2xl font-extrabold text-ink">Selesaikan pembayaran</h2>
+      <h2 className="text-2xl font-extrabold text-ink">{picking || !form ? "Pilih metode pembayaran" : `Bayar dengan ${METHODS[form.method].label}`}</h2>
       <p className="max-w-sm px-4 text-sm text-muted">
         Bayar sebelum {expiresLabel} WIB. Setelah membayar, halaman ini otomatis berubah saat pembayaran kami terima.
       </p>
-      {ready && paymentUrl ? (
+      {!ready ? (
+        <p className="text-sm text-accent-600">Pembayaran belum bisa dibuka (konfigurasi DOKU belum lengkap).</p>
+      ) : picking || !form ? (
+        <MethodPicker
+          options={methods}
+          pending={opening}
+          error={error}
+          onChoose={choose}
+          onCancel={
+            form
+              ? () => {
+                  setError(null);
+                  setPicking(false);
+                }
+              : undefined
+          }
+        />
+      ) : (
         <>
-          <DokuFrame paymentUrl={paymentUrl} />
+          <button type="button" className="btn btn-outline px-4 py-2 text-sm" onClick={() => setPicking(true)}>
+            Ganti metode
+          </button>
+          {changed ? <p className="max-w-sm px-4 text-sm font-medium text-accent-600">Jangan pakai kode atau nomor bayar dari metode sebelumnya.</p> : null}
+          <DokuFrame key={form.paymentUrl} paymentUrl={form.paymentUrl} />
           <p className="text-sm text-muted">
             Form tidak muncul?{" "}
-            <a href={paymentUrl} className="font-semibold text-primary underline" rel="noopener noreferrer">
+            <a href={form.paymentUrl} className="font-semibold text-primary underline" rel="noopener noreferrer">
               Buka di halaman DOKU
             </a>
           </p>
         </>
-      ) : (
-        <p className="text-sm text-accent-600">Pembayaran belum bisa dibuka (konfigurasi DOKU belum lengkap).</p>
       )}
-      <p className="px-4 text-xs text-muted">QRIS, e-wallet, virtual account, dan kartu — diproses aman oleh DOKU.</p>
+      <p className="px-4 text-xs text-muted">Pembayaran diproses aman oleh DOKU.</p>
     </section>
   );
 }

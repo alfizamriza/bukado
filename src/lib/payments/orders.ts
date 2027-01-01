@@ -103,5 +103,8 @@ export async function placeOrder(params: {
 
   // Kolom snap_* dipakai ulang untuk DOKU: token_id & URL halaman bayar.
   await db.from("orders").update({ snap_token: checkout.tokenId, snap_redirect_url: checkout.paymentUrl }).eq("id", order.id);
+  // Dicatat terpisah: pesanan tetap sah walau kolom ini belum ada (migrasi 15).
+  const { error: channelErr } = await db.from("orders").update({ payment_channels: checkout.channels }).eq("id", order.id);
+  if (channelErr) console.error("[order] gagal mencatat channel", channelErr.message);
   return { ok: true, orderCode };
 }
