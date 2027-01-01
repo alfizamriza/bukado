@@ -3,11 +3,12 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { requireUser } from "@/lib/auth";
-import { isPaymentConfigured } from "@/lib/env.server";
+import { isPaymentConfigured, kipayEnv } from "@/lib/env.server";
 import { formatDateTimeWib, formatRupiah } from "@/lib/format";
 import { isMethodId, methodOptions } from "@/lib/payments/methods";
 import { isOrderExpired } from "@/lib/payments/order-status";
 import { createClient } from "@/lib/supabase/server";
+import { KipaySandbox } from "./KipaySandbox";
 import { PaymentPanel } from "./PaymentPanel";
 
 export const metadata: Metadata = { title: "Pembayaran", robots: { index: false } };
@@ -22,7 +23,7 @@ export default function PayPage({ params }: PageProps<"/bayar/[orderCode]">) {
 
 async function Pay({ params }: Pick<PageProps<"/bayar/[orderCode]">, "params">) {
   const { orderCode } = await params;
-  await requireUser(`/bayar/${orderCode}`);
+  const user = await requireUser(`/bayar/${orderCode}`);
   if (!/^BKD-[0-9]{8}-[A-Z0-9]{6,10}$/.test(orderCode)) notFound();
 
   // Sesi user + RLS: order milik orang lain tidak terbaca → 404.
@@ -61,6 +62,8 @@ async function Pay({ params }: Pick<PageProps<"/bayar/[orderCode]">, "params">) 
         editorHref={`/editor/${order.project_id}`}
         ready={ready}
       />
+
+      {user.role === "admin" && order.status === "pending" && !expired && kipayEnv() ? <KipaySandbox orderCode={order.order_code} /> : null}
 
       <dl className="card grid gap-2 p-5 text-sm">
         <div className="flex justify-between">

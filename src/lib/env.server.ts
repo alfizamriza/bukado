@@ -59,6 +59,18 @@ export function isPaymentConfigured(): boolean {
 }
 
 /**
+ * QRIS KiPay khusus Sandbox (opsional, hanya untuk admin). null = fitur mati.
+ * webhookSecret kosong = webhook ditolak, tetapi "Cek status" tetap bisa dipakai.
+ */
+export function kipayEnv(): { apiKey: string; webhookSecret: string | null } | null {
+  const apiKey = process.env.KIPAY_API_KEY?.trim() ?? "";
+  const secret = process.env.KIPAY_WEBHOOK_SECRET?.trim() ?? "";
+  // Kunci dipakai di dalam URL, jadi hanya karakter aman yang diterima.
+  if (!/^[A-Za-z0-9_-]{16,128}$/.test(apiKey)) return null;
+  return { apiKey, webhookSecret: secret.length >= 16 ? secret : null };
+}
+
+/**
  * Spotify Web API (opsional) — hanya untuk fitur cari lagu di editor & admin.
  * Client Credentials flow: tanpa login pengguna, kunci tetap di server.
  */
