@@ -27,6 +27,21 @@ export function parseSpotifyTrack(input: string): string | null {
 export const spotifyTrackUrl = (id: string) => `https://open.spotify.com/track/${id}`;
 export const spotifyEmbedUrl = (id: string) => `https://open.spotify.com/embed/track/${id}?utm_source=bukado`;
 
+/** Link Spotify yang boleh dipakai di isian playlist: playlist, album, atau lagu. */
+export const SPOTIFY_LINK_PATTERN = "^https:\\/\\/open\\.spotify\\.com\\/(?:intl-[a-z]{2}(?:-[a-z]{2})?\\/)?(?:playlist|album|track)\\/[A-Za-z0-9]{22}\\/?(?:\\?[^\\s]*)?$";
+
+export type SpotifyEntity = { kind: "playlist" | "album" | "track"; id: string };
+
+/** Jenis dan ID dari link Spotify. null bila bukan link playlist, album, atau lagu. */
+export function parseSpotifyEntity(input: string): SpotifyEntity | null {
+  const v = input.trim();
+  if (!new RegExp(SPOTIFY_LINK_PATTERN).test(v)) return null;
+  const m = /\/(playlist|album|track)\/([A-Za-z0-9]{22})/.exec(v)!;
+  return { kind: m[1] as SpotifyEntity["kind"], id: m[2]! };
+}
+
+export const spotifyEntityEmbedUrl = (e: SpotifyEntity) => `https://open.spotify.com/embed/${e.kind}/${e.id}?utm_source=bukado`;
+
 /** Satu hasil pencarian lagu Spotify (Web API). */
 export type SpotifyTrack = {
   id: string;

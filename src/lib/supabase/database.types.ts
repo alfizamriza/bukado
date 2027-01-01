@@ -135,6 +135,17 @@ export type ProjectImageRow = {
   created_at: string;
 };
 
+/** Rekaman suara milik projek (bucket publik project-audio). */
+export type ProjectAudioRow = {
+  id: string;
+  project_id: string;
+  user_id: string;
+  path: string;
+  bytes: number;
+  seconds: number;
+  created_at: string;
+};
+
 /** Strip photobooth kiriman penerima kado (bucket privat booth-strips). */
 export type BoothStripRow = {
   id: string;
@@ -342,6 +353,7 @@ export type Database = {
       payment_notifications: TableOf<PaymentNotificationRow, "id" | "fraud_status" | "processed_at" | "received_at">;
       promo_redemptions: TableOf<PromoRedemptionRow, "id" | "created_at">;
       project_images: TableOf<ProjectImageRow, "id" | "created_at">;
+      project_audio: TableOf<ProjectAudioRow, "id" | "created_at">;
       booth_strips: TableOf<BoothStripRow, "id" | "created_at">;
       janji_responses: TableOf<JanjiResponseRow, "id" | "created_at">;
       project_slug_history: TableOf<ProjectSlugHistoryRow, "replaced_at">;

@@ -8,11 +8,12 @@ import { tiupLilinSpec } from "@/templates/tiup-lilin/spec";
 import { photoboothUltahSpec } from "@/templates/photobooth-ultah/spec";
 import { janjiTahunBaruSpec } from "@/templates/janji-tahun-baru/spec";
 import { benangRestuSpec } from "@/templates/benang-restu/spec";
+import { kebunBungaSpec } from "@/templates/kebun-bunga/spec";
 import type { TemplateDefinition } from "@/templates/types";
 import { buildDataSchema, validateTemplateData } from "@/templates/validate";
 
 // Spec murni (tanpa komponen React) cukup untuk menguji skema & validator.
-const specs = [janjiSenjaSpec, tiupLilinSpec, kotakRinduSpec, kolamTenangSpec, bukuKenanganSpec, photoboothUltahSpec, janjiTahunBaruSpec, benangRestuSpec] as unknown as TemplateDefinition[];
+const specs = [janjiSenjaSpec, tiupLilinSpec, kotakRinduSpec, kolamTenangSpec, bukuKenanganSpec, photoboothUltahSpec, janjiTahunBaruSpec, benangRestuSpec, kebunBungaSpec] as unknown as TemplateDefinition[];
 const clone = <T,>(v: T): T => structuredClone(v);
 
 describe.each(specs.map((s) => [s.key, s] as const))("template %s", (_key, spec) => {
