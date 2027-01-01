@@ -48,17 +48,15 @@ Setiap tahap berikutnya menambah file migrasi baru; jalankan berurutan sesuai na
 
 **Authentication → Emails → Templates**:
 
-**Confirm signup** — ganti link di isi email menjadi:
-```html
-<a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/dashboard">Konfirmasi email</a>
-```
+Buka tiap template, isi **Subject**, lalu ganti seluruh isi **Body** (mode *Source*) dengan file ini:
 
-**Reset Password** — ganti link menjadi:
-```html
-<a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/atur-sandi">Atur kata sandi baru</a>
-```
+| Template | Subject | Isi |
+|---|---|---|
+| Confirm signup | `Satu langkah lagi: aktifkan akun Bukado` | `supabase/templates/konfirmasi-akun.html` |
+| Reset password | `Atur ulang kata sandi Bukado` | `supabase/templates/reset-sandi.html` |
 
-Ubah juga subjek & teksnya ke Bahasa Indonesia bila mau, mis. subjek *"Konfirmasi akun Bukado kamu"*.
+Jangan ubah bagian `{{ .SiteURL }}` dan `{{ .TokenHash }}`: Supabase mengisinya saat mengirim.
+Gambar dimuat dari `https://bukado-beta.vercel.app`; ganti alamat itu bila domain berubah.
 
 > Pengiriman email bawaan Supabase dibatasi (beberapa email per jam) dan hanya untuk uji coba.
 > Untuk produksi, atur SMTP sendiri di **Authentication → Emails → SMTP Settings**

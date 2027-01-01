@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>Satu langkah lagi: aktifkan akun Bukado</title>
+<style>@media (max-width:480px){.isi{padding-left:24px!important;padding-right:24px!important}.judul{font-size:36px!important}}</style>
+</head>
+<body style="margin:0;padding:0;background:#1E1E1E;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Klik tombol di dalam untuk mengaktifkan akun Bukado kamu.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#1E1E1E" style="background:#1E1E1E;">
+  <tr>
+    <td align="center" style="padding:32px 12px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+        <tr>
+          <td align="center" style="padding:0 0 22px;">
+            <a href="https://bukado-beta.vercel.app" style="text-decoration:none;color:#F0DEC8;font:400 28px/40px 'Instrument Serif',Georgia,'Times New Roman',serif;"><img src="https://bukado-beta.vercel.app/brand/email/logo.png" width="40" height="40" alt="" style="border:0;vertical-align:middle;margin-right:8px;">Bukado</a>
+          </td>
+        </tr>
+        <tr>
+          <td class="isi" align="center" bgcolor="#F0DEC8" style="background:#F0DEC8;border:6px solid #CC4836;border-bottom:0;border-radius:20px 20px 0 0;padding:34px 40px 32px;">
+            <img src="https://bukado-beta.vercel.app/brand/email/surat.png" width="132" alt="" style="border:0;display:inline-block;height:auto;">
+            <h1 class="judul" style="margin:16px 0 0;font:400 42px/1.1 'Instrument Serif',Georgia,'Times New Roman',serif;color:#A33322;">Satu langkah lagi!</h1>
+          </td>
+        </tr>
+        <tr>
+          <td class="isi" bgcolor="#FBF5EC" style="background:#FBF5EC;border:6px solid #CC4836;border-top:0;border-radius:0 0 20px 20px;padding:30px 40px 34px;">
+            <p style="margin:0 0 26px;text-align:center;font:400 17px/1.6 Outfit,'Segoe UI',Helvetica,Arial,sans-serif;color:#2A211C;">Terima kasih sudah mendaftar di Bukado. Konfirmasi emailmu, lalu kado digital pertamamu siap dibuat.</p>
+            <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+              <tr>
+                <td align="center" bgcolor="#CC4836" style="background:#CC4836;border-radius:10px;">
+                  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email&amp;next=/dashboard" style="display:inline-block;padding:17px 40px;font:600 18px/1.2 Outfit,'Segoe UI',Helvetica,Arial,sans-serif;color:#FFFFFF;text-decoration:none;">Aktifkan akun</a>
+                </td>
+              </tr>
+            </table>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:30px;">
+              <tr><td colspan="2" style="padding:0 0 6px;font:400 24px/1.3 'Instrument Serif',Georgia,'Times New Roman',serif;color:#2A211C;">Setelah akunmu aktif</td></tr>
+              <tr>
+                <td width="46" valign="top" style="padding:10px 0;font:400 32px/1 'Instrument Serif',Georgia,'Times New Roman',serif;color:#CC4836;">1</td>
+                <td style="padding:10px 0;font:400 15px/1.5 Outfit,'Segoe UI',Helvetica,Arial,sans-serif;color:#65554A;"><strong style="color:#2A211C;">Pilih template</strong><br>Undangan, kartu ucapan, atau hadiah digital.</td>
+              </tr>
+              <tr>
+                <td width="46" valign="top" style="padding:10px 0;font:400 32px/1 'Instrument Serif',Georgia,'Times New Roman',serif;color:#CC4836;">2</td>
+                <td style="padding:10px 0;font:400 15px/1.5 Outfit,'Segoe UI',Helvetica,Arial,sans-serif;color:#65554A;"><strong style="color:#2A211C;">Isi ceritamu</strong><br>Tambahkan nama, foto, dan pesan.</td>
+              </tr>
+              <tr>
+                <td width="46" valign="top" style="padding:10px 0;font:400 32px/1 'Instrument Serif',Georgia,'Times New Roman',serif;color:#CC4836;">3</td>
+                <td style="padding:10px 0;font:400 15px/1.5 Outfit,'Segoe UI',Helvetica,Arial,sans-serif;color:#65554A;"><strong style="color:#2A211C;">Bagikan</strong><br>Cukup kirim link atau kode QR.</td>
+              </tr>
+            </table>
+            <p style="margin:26px 0 0;padding-top:20px;border-top:1px dashed #A98468;font:400 14px/1.6 Outfit,'Segoe UI',Helvetica,Arial,sans-serif;color:#65554A;">Link ini hanya bisa dipakai sekali dan punya batas waktu. Kalau kamu tidak merasa mendaftar, abaikan email ini.</p>
+            <p style="margin:14px 0 0;font:400 13px/1.6 Outfit,'Segoe UI',Helvetica,Arial,sans-serif;color:#65554A;">Tombol tidak berfungsi? <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email&amp;next=/dashboard" style="color:#A33322;">Buka lewat tautan ini</a>.</p>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:22px 16px 0;font:400 13px/1.7 Outfit,'Segoe UI',Helvetica,Arial,sans-serif;color:#D2B49C;">
+            Butuh bantuan? WhatsApp <a href="https://wa.me/628992001252" style="color:#F0DEC8;">0899-2001-252</a><br>Senin–Sabtu, 09.00–21.00 WIB
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>
