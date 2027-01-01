@@ -12,6 +12,8 @@ const db = {
   order: null as Record<string, unknown> | null,
   rpc: [] as Record<string, unknown>[],
   logs: [] as Record<string, unknown>[],
+  opened: [] as { raw: unknown }[],
+  insertError: null as { message: string } | null,
 };
 
 vi.mock("@/lib/auth", () => ({ getCurrentUser: async () => db.user }));
@@ -20,6 +22,12 @@ const client = () => ({
     const q = {
       select: () => q,
       eq: () => q,
+      order: () => q,
+      limit: async () => ({ data: db.opened }),
+      insert: async (v: Record<string, unknown>) => {
+        if (!db.insertError) db.opened.unshift({ raw: v.raw });
+        return { error: db.insertError };
+      },
       maybeSingle: async () => ({ data: table === "orders" ? db.order : { role: db.role }, error: null }),
       upsert: async (v: Record<string, unknown>) => {
         db.logs.push(v);
@@ -38,7 +46,8 @@ vi.mock("@/lib/supabase/server", () => ({ createClient: async () => client() }))
 
 import { checkKipay, createKipayQr, simulateKipay } from "@/app/(app)/bayar/kipay-actions";
 import { POST } from "@/app/api/kipay/webhook/route";
-import { settleKipay } from "@/lib/payments/kipay";
+import { activeQris, openQris, reconcileKipay, settleKipay } from "@/lib/payments/kipay";
+import { kipayTimeToIso } from "@/lib/payments/kipay-core";
 
 const trx = (over: Record<string, unknown> = {}) => ({ trx_id: TRX, mode: "sandbox", requested_amount: 36000, unique_code: 215, amount: 36215, status: "paid", provider: "gopay", note: ORDER, qr_payload: "00020101", ...over });
 const fetchMock = vi.fn();
@@ -53,10 +62,11 @@ const webhook = (payload: unknown, opts: { secret?: string; at?: number } = {}) 
 const paidEvent = { event: "transaction.paid", transaction: { trx_id: TRX } };
 
 beforeEach(() => {
-  Object.assign(db, { role: "admin", user: { id: "u1", role: "admin" }, rpc: [], logs: [] });
+  Object.assign(db, { role: "admin", user: { id: "u1", role: "admin" }, rpc: [], logs: [], opened: [], insertError: null });
   db.order = { order_code: ORDER, user_id: "u1", gross_amount: 36000, status: "pending", expires_at: new Date(Date.now() + 3600_000).toISOString() };
   vi.stubEnv("KIPAY_API_KEY", "apg_kunci_uji_saja_1234");
   vi.stubEnv("KIPAY_WEBHOOK_SECRET", SECRET);
+  vi.stubEnv("KIPAY_IS_PRODUCTION", "false");
   vi.stubGlobal("fetch", fetchMock.mockReset());
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
@@ -140,5 +150,75 @@ describe("aksi halaman bayar", () => {
     fetchMock.mockRejectedValue(new Error("gagal apg_kunci_uji_saja_1234"));
     expect((await createKipayQr(ORDER)).ok).toBe(false);
     expect(JSON.stringify(log.mock.calls)).not.toContain("apg_kunci");
+  });
+});
+
+describe("Production: QRIS pelanggan", () => {
+  const LIVE = "QRIS-20270101-VG57V5";
+  const wib = (ms: number) => new Date(ms + 7 * 3600_000).toISOString().slice(0, 19).replace("T", " ");
+  const live = (over: Record<string, unknown> = {}) =>
+    trx({ trx_id: LIVE, mode: "production", status: "pending", expires_at: wib(Date.now() + 15 * 60_000), qr_url: "https://api.kipay.biz.id/api/pay/apg_kunci_uji_saja_1234/x", cancel_token: "rahasia", ...over });
+
+  beforeEach(() => {
+    vi.stubEnv("KIPAY_IS_PRODUCTION", "true");
+    db.role = "user";
+  });
+
+  it("melunasi pesanan pelanggan biasa dengan waktu bayar WIB", async () => {
+    answer(live({ status: "paid", matched_at: "2027-01-01 15:36:22" }));
+    expect((await settleKipay(LIVE)).status).toBe("paid");
+    expect(db.rpc).toEqual([{ p_order_code: ORDER, p_transaction_id: LIVE, p_payment_type: "KIPAY_QRIS", p_paid_at: "2027-01-01T08:36:22.000Z" }]);
+  });
+  it("transaksi Sandbox tidak pernah melunasi, walau pesanan admin", async () => {
+    db.role = "admin";
+    answer(trx());
+    expect((await settleKipay(TRX)).status).toBe("ignored");
+    answer(trx({ trx_id: LIVE }));
+    expect((await settleKipay(LIVE)).status).not.toBe("paid");
+    expect((await webhook(paidEvent)).status).toBe(200);
+    expect(db.rpc).toEqual([]);
+  });
+  it("nominal berbeda tidak melunasi", async () => {
+    answer(live({ status: "paid", requested_amount: 1000, amount: 1215 }));
+    expect((await settleKipay(LIVE)).status).toBe("ignored");
+    expect(db.rpc).toEqual([]);
+  });
+  it("QR dibuat, dicatat tanpa API key, lalu dipakai lagi sampai hampir habis", async () => {
+    answer(live(), 201);
+    const res = await openQris(ORDER, 36000);
+    expect(res).toMatchObject({ ok: true, qris: { trxId: LIVE, amount: 36215, uniqueCode: 215 } });
+    expect(JSON.stringify([res, db.opened])).not.toMatch(/apg_kunci|rahasia/);
+    expect(await activeQris(ORDER, 36000)).toMatchObject({ trxId: LIVE });
+    expect(await activeQris(ORDER, 36000, Date.now() + 14.5 * 60_000)).toBeNull();
+    expect(await activeQris(ORDER, 99000)).toBeNull();
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+  it("QR tidak ditampilkan bila tidak tercatat atau jawaban tidak sesuai", async () => {
+    db.insertError = { message: "gagal" };
+    answer(live(), 201);
+    expect((await openQris(ORDER, 36000)).ok).toBe(false);
+    db.insertError = null;
+    answer(live({ note: "BKD-20270101-LAINLAIN" }), 201);
+    expect((await openQris(ORDER, 36000)).ok).toBe(false);
+  });
+  it("cadangan tanpa webhook: status QR terakhir ditanyakan ke KiPay", async () => {
+    db.opened = [{ raw: live() }];
+    answer(live());
+    expect(await reconcileKipay(ORDER)).toBe(false);
+    answer(live({ status: "paid" }));
+    expect(await reconcileKipay(ORDER)).toBe(true);
+    expect(db.rpc).toHaveLength(1);
+  });
+  it("tidak ditawarkan tanpa webhook secret; panel uji admin mati", async () => {
+    db.user = { id: "u1", role: "admin" };
+    expect((await createKipayQr(ORDER)).ok).toBe(false);
+    vi.stubEnv("KIPAY_WEBHOOK_SECRET", "");
+    expect((await openQris(ORDER, 36000)).ok).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+  it("waktu KiPay dibaca sebagai WIB", () => {
+    expect(kipayTimeToIso("2026-08-26 06:50:08")).toBe("2026-08-25T23:50:08.000Z");
+    expect(kipayTimeToIso("2026-08-26T06:50:08Z")).toBe("2026-08-26T06:50:08.000Z");
+    expect(kipayTimeToIso("ngawur")).toBeNull();
   });
 });

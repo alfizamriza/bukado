@@ -1,6 +1,7 @@
 "use server";
 
 import { getCurrentUser } from "@/lib/auth";
+import { kipayEnv } from "@/lib/env.server";
 import { createKipayTransaction, fetchKipayTransaction, settleKipay, simulateKipayPayment } from "@/lib/payments/kipay";
 import { isOrderExpired } from "@/lib/payments/order-status";
 import { buildQrSvg, qrConfigSchema } from "@/lib/qr";
@@ -14,6 +15,7 @@ export type KipayResult<T> = ({ ok: true } & T) | { ok: false; error: string };
 async function ownPendingOrder(orderCode: string): Promise<KipayResult<{ code: string; amount: number }>> {
   const user = await getCurrentUser();
   if (user?.role !== "admin") return { ok: false, error: "Hanya untuk admin." };
+  if (kipayEnv()?.production) return { ok: false, error: "Panel uji hanya untuk mode Sandbox." };
   if (typeof orderCode !== "string" || !/^BKD-[0-9]{8}-[A-Z0-9]{6,10}$/.test(orderCode)) return { ok: false, error: "Pesanan tidak valid." };
   const supabase = await createClient();
   const { data } = await supabase.from("orders").select("status, expires_at, gross_amount").eq("order_code", orderCode).eq("user_id", user.id).maybeSingle();

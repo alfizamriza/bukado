@@ -32,7 +32,8 @@ const PREFIXES: [string, string][] = [
   ["PEER_TO_PEER_", "PayLater "],
   ["DIRECT_DEBIT_", "Direct Debit "],
 ];
-const EXACT: Record<string, string> = { CREDIT_CARD: "Kartu kredit/debit", VIRTUAL_ACCOUNT: "Virtual Account", ONLINE_TO_OFFLINE: "Gerai", EMONEY: "E-wallet" };
+const EXACT: Record<string, string> = {
+  KIPAY_QRIS: "QRIS", CREDIT_CARD: "Kartu kredit/debit", VIRTUAL_ACCOUNT: "Virtual Account", ONLINE_TO_OFFLINE: "Gerai", EMONEY: "E-wallet" };
 
 /** Channel DOKU → nama yang dimengerti pelanggan, mis. VIRTUAL_ACCOUNT_BANK_MANDIRI. */
 export function paymentMethodLabel(channel: string | null | undefined): string | null {

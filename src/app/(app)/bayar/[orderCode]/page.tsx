@@ -3,11 +3,13 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { requireUser } from "@/lib/auth";
-import { isPaymentConfigured, kipayEnv } from "@/lib/env.server";
+import { isKipayQrisReady, isPaymentConfigured, kipayEnv } from "@/lib/env.server";
 import { formatDateTimeWib, formatRupiah } from "@/lib/format";
+import { activeQris } from "@/lib/payments/kipay";
 import { isMethodId, methodOptions } from "@/lib/payments/methods";
 import { isOrderExpired } from "@/lib/payments/order-status";
 import { createClient } from "@/lib/supabase/server";
+import type { PaymentForm } from "../actions";
 import { KipaySandbox } from "./KipaySandbox";
 import { PaymentPanel } from "./PaymentPanel";
 
@@ -41,6 +43,16 @@ async function Pay({ params }: Pick<PageProps<"/bayar/[orderCode]">, "params">) 
 
   const ready = isPaymentConfigured();
   const expired = isOrderExpired(order);
+  const kipay = kipayEnv();
+
+  // Buka lagi pembayaran terakhir. QRIS lama dari DOKU (sebelum KiPay) tidak dipakai lagi.
+  let initialForm: PaymentForm | null = null;
+  if (method === "qris") {
+    const qris = order.status === "pending" && !expired ? await activeQris(order.order_code, order.gross_amount) : null;
+    if (qris) initialForm = { method, qris };
+  } else if (method && order.snap_redirect_url) {
+    initialForm = { method, paymentUrl: order.snap_redirect_url };
+  }
 
   return (
     <div className="mx-auto grid max-w-xl gap-6">
@@ -56,14 +68,14 @@ async function Pay({ params }: Pick<PageProps<"/bayar/[orderCode]">, "params">) 
         orderCode={order.order_code}
         initialStatus={order.status}
         initialExpired={expired}
-        methods={methodOptions(choice?.payment_channels)}
-        initialForm={method && order.snap_redirect_url ? { method, paymentUrl: order.snap_redirect_url } : null}
+        methods={methodOptions(choice?.payment_channels, isKipayQrisReady())}
+        initialForm={initialForm}
         expiresLabel={formatDateTimeWib(order.expires_at)}
         editorHref={`/editor/${order.project_id}`}
         ready={ready}
       />
 
-      {user.role === "admin" && order.status === "pending" && !expired && kipayEnv() ? <KipaySandbox orderCode={order.order_code} /> : null}
+      {user.role === "admin" && order.status === "pending" && !expired && kipay && !kipay.production ? <KipaySandbox orderCode={order.order_code} /> : null}
 
       <dl className="card grid gap-2 p-5 text-sm">
         <div className="flex justify-between">

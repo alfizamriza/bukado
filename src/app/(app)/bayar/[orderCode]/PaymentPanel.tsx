@@ -5,12 +5,10 @@ import { useEffect, useState, useTransition } from "react";
 import { LogoMark } from "@/components/brand/Logo";
 import { METHODS, type MethodId, type MethodOption } from "@/lib/payments/methods";
 import type { OrderStatus } from "@/lib/supabase/database.types";
-import { chooseMethod, getOrderStatus } from "../actions";
+import { chooseMethod, getOrderStatus, type PaymentForm } from "../actions";
 import { DokuFrame } from "./DokuFrame";
 import { MethodPicker } from "./MethodPicker";
-
-/** Form DOKU yang sudah dibuka untuk jenis metode pilihan pelanggan. */
-type Form = { method: MethodId; paymentUrl: string };
+import { QrisPanel } from "./QrisPanel";
 
 type Props = {
   orderCode: string;
@@ -18,7 +16,7 @@ type Props = {
   initialExpired: boolean;
   methods: MethodOption[];
   /** null = pelanggan belum memilih metode. */
-  initialForm: Form | null;
+  initialForm: PaymentForm | null;
   /** Sudah diformat di server (WIB). */
   expiresLabel: string;
   /** Tujuan tombol setelah lunas. */
@@ -27,15 +25,15 @@ type Props = {
 };
 
 /**
- * Pilih metode, lalu form bayar DOKU di halaman ini + status pembayaran. Status diambil dengan
- * polling ke server (DB diisi notifikasi DOKU / Check Status API di server),
+ * Pilih metode, lalu QRIS KiPay atau form DOKU di halaman ini + status pembayaran. Status diambil dengan
+ * polling ke server (DB diisi notifikasi DOKU/KiPay atau cek status di server),
  * BUKAN dari redirect browser yang bisa dipalsukan.
  */
 export function PaymentPanel({ orderCode, initialStatus, initialExpired, methods, initialForm, expiresLabel, editorHref, ready }: Props) {
   const [status, setStatus] = useState<OrderStatus>(initialStatus);
   const [expired, setExpired] = useState(initialExpired);
 
-  const [form, setForm] = useState<Form | null>(initialForm);
+  const [form, setForm] = useState<PaymentForm | null>(initialForm);
   const [picking, setPicking] = useState(!initialForm);
   const [changed, setChanged] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -49,8 +47,9 @@ export function PaymentPanel({ orderCode, initialStatus, initialExpired, methods
         setError(res.error);
         return;
       }
-      setChanged(form !== null);
-      setForm({ method: res.method, paymentUrl: res.paymentUrl });
+      // QR baru untuk metode yang sama punya peringatannya sendiri di QrisPanel.
+      setChanged(form !== null && form.method !== res.method);
+      setForm(res);
       setPicking(false);
     });
   };
@@ -141,16 +140,22 @@ export function PaymentPanel({ orderCode, initialStatus, initialExpired, methods
             Ganti metode
           </button>
           {changed ? <p className="max-w-sm px-4 text-sm font-medium text-accent-600">Jangan pakai kode atau nomor bayar dari metode sebelumnya.</p> : null}
-          <DokuFrame key={form.paymentUrl} paymentUrl={form.paymentUrl} />
-          <p className="text-sm text-muted">
-            Form tidak muncul?{" "}
-            <a href={form.paymentUrl} className="font-semibold text-primary underline" rel="noopener noreferrer">
-              Buka di halaman DOKU
-            </a>
-          </p>
+          {form.method === "qris" ? (
+            <QrisPanel key={form.qris.trxId} qris={form.qris} orderCode={orderCode} renewing={opening} error={error} onRenew={() => choose("qris")} />
+          ) : (
+            <>
+              <DokuFrame key={form.paymentUrl} paymentUrl={form.paymentUrl} />
+              <p className="text-sm text-muted">
+                Form tidak muncul?{" "}
+                <a href={form.paymentUrl} className="font-semibold text-primary underline" rel="noopener noreferrer">
+                  Buka di halaman DOKU
+                </a>
+              </p>
+            </>
+          )}
         </>
       )}
-      <p className="px-4 text-xs text-muted">Pembayaran diproses aman oleh DOKU.</p>
+      <p className="px-4 text-xs text-muted">{picking || !form ? "Pembayaran diproses oleh mitra pembayaran kami." : `Pembayaran diproses oleh ${form.method === "qris" ? "KiPay" : "DOKU"}.`}</p>
     </section>
   );
 }

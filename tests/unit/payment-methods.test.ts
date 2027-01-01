@@ -43,6 +43,16 @@ vi.mock("@/lib/supabase/admin", () => ({
   }),
 }));
 
+const kipay = { active: null as Record<string, unknown> | null, opened: [] as unknown[][], result: null as Record<string, unknown> | null };
+const QR = { trxId: "QRIS-20270101-VG57V5", amount: 48215, uniqueCode: 215, image: "data:image/png;base64,x", expiresAt: "2027-01-01T00:15:00.000Z" };
+vi.mock("@/lib/payments/kipay", () => ({
+  activeQris: async () => kipay.active,
+  openQris: async (...args: unknown[]) => {
+    kipay.opened.push(args);
+    return kipay.result;
+  },
+}));
+
 import { chooseMethod } from "@/app/(app)/bayar/actions";
 import { channelsOf, methodOptions } from "@/lib/payments/methods";
 
@@ -59,20 +69,46 @@ beforeEach(() => {
     result: { ok: true, tokenId: "t", paymentUrl: "https://doku.test/x", channels: [] },
     updateError: null,
   });
+  Object.assign(kipay, { active: null, opened: [], result: { ok: true, qris: QR } });
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
 describe("methodOptions", () => {
   it("jenis yang belum aktif terlihat tetapi tidak bisa dipilih", () => {
-    const o = methodOptions(["EMONEY_DANA", "EMONEY_OVO", "VIRTUAL_ACCOUNT_BCA"]);
-    expect(o.map((x) => [x.id, x.available])).toEqual([["qris", false], ["ewallet", true], ["bank", true]]);
-    expect(o[1]!.hint).toBe("DANA, OVO");
+    const o = methodOptions(["EMONEY_DANA", "EMONEY_OVO", "VIRTUAL_ACCOUNT_BCA"], false);
+    expect(o.map((x) => [x.id, x.available])).toEqual([["ewallet", true], ["bank", true]]);
+    expect(o[0]!.hint).toBe("DANA, OVO");
   });
   it("nama bank dibatasi supaya ringkas", () => {
-    expect(methodOptions(channelsOf("bank")).find((x) => x.id === "bank")!.hint).toBe("BCA, Mandiri, BRI, BNI, BSI, dan lainnya");
+    expect(methodOptions(channelsOf("bank"), false).find((x) => x.id === "bank")!.hint).toBe("BCA, Mandiri, BRI, BNI, BSI, dan lainnya");
   });
   it("channel tidak diketahui: semua ditawarkan", () => {
-    for (const v of [null, undefined, []]) expect(methodOptions(v).every((x) => x.available)).toBe(true);
+    for (const v of [null, undefined, []]) expect(methodOptions(v, true).every((x) => x.available)).toBe(true);
+  });
+});
+
+describe("QRIS KiPay di pilihan metode", () => {
+  it("paling atas dan direkomendasikan; QRIS DOKU tidak pernah ditawarkan", () => {
+    expect(methodOptions(["VIRTUAL_ACCOUNT_BCA"], true)[0]).toMatchObject({ id: "qris", available: true, recommended: true });
+    for (const v of [null, ["QRIS", "EMONEY_DANA"]]) expect(methodOptions(v, false).some((x) => x.id === "qris")).toBe(false);
+  });
+  it("nominal dari DB, tanpa membuka form DOKU", async () => {
+    const code = nextCode();
+    expect(await chooseMethod(code, "qris")).toEqual({ ok: true, method: "qris", qris: QR });
+    expect(kipay.opened).toEqual([[code, 48000]]);
+    expect(state.requests).toEqual([]);
+    expect(state.updates).toEqual([{ payment_method: "qris" }]);
+  });
+  it("QR yang masih berlaku dipakai lagi", async () => {
+    kipay.active = QR;
+    const code = nextCode();
+    for (let i = 0; i < 12; i++) expect((await chooseMethod(code, "qris")).ok).toBe(true);
+    expect(kipay.opened).toEqual([]);
+  });
+  it("KiPay gagal: pilihan lama tidak diganti", async () => {
+    kipay.result = { ok: false, error: "QRIS belum bisa dibuka." };
+    expect(await chooseMethod(nextCode(), "qris")).toEqual(kipay.result);
+    expect(state.updates).toEqual([]);
   });
 });
 
@@ -108,7 +144,7 @@ describe("chooseMethod", () => {
   });
   it("DOKU menolak: form lama tidak diganti", async () => {
     state.result = { ok: false, error: "Metode ini belum tersedia. Pilih metode lain." };
-    expect(await chooseMethod(nextCode(), "qris")).toEqual(state.result);
+    expect(await chooseMethod(nextCode(), "bank")).toEqual(state.result);
     expect(state.updates).toEqual([]);
   });
   it("membatasi ganti metode berulang", async () => {
