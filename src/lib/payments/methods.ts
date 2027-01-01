@@ -1,5 +1,6 @@
 /*
- * Jenis metode pembayaran yang dipilih pelanggan sebelum form DOKU dibuka (murni).
+ * Jenis metode pembayaran yang dipilih pelanggan sebelum membayar (murni).
+ * QRIS diproses KiPay; jenis lain lewat form DOKU.
  * Kode channel: https://developers.doku.com/accept-payments/doku-checkout/configuration/supported-payment-methods
  */
 
@@ -12,7 +13,7 @@ export const METHODS: Record<MethodId, Method> = {
   qris: {
     label: "QRIS",
     hint: "Scan dari aplikasi e-wallet atau bank apa pun",
-    channels: { QRIS: "QRIS" },
+    channels: {}, // bukan channel DOKU
   },
   ewallet: {
     label: "E-wallet",
@@ -60,23 +61,25 @@ export const isMethodId = (v: unknown): v is MethodId => METHOD_IDS.includes(v a
 
 export const channelsOf = (id: MethodId): string[] => Object.keys(METHODS[id].channels);
 
-export type MethodOption = { id: MethodId; label: string; hint: string; available: boolean };
+export type MethodOption = { id: MethodId; label: string; hint: string; available: boolean; recommended?: boolean };
 
 const MAX_NAMES = 5;
 
 /**
  * Pilihan untuk halaman bayar. `active` = channel yang aktif di akun DOKU saat pesanan
  * dibuat; null bila tidak diketahui (semua ditawarkan, DOKU yang menolak bila tidak aktif).
- * QRIS, e-wallet, dan bank selalu terlihat; "lainnya" hanya bila ada yang aktif.
+ * E-wallet dan bank selalu terlihat; "lainnya" hanya bila ada yang aktif. QRIS tampil
+ * paling atas hanya bila KiPay siap (`kipayQris`).
  */
-export function methodOptions(active: readonly string[] | null | undefined): MethodOption[] {
+export function methodOptions(active: readonly string[] | null | undefined, kipayQris: boolean): MethodOption[] {
   const known = active?.length ? new Set(active) : null;
   return METHOD_IDS.flatMap((id): MethodOption[] => {
     const { label, hint, channels } = METHODS[id];
+    if (id === "qris") return kipayQris ? [{ id, label, hint, available: true, recommended: true }] : [];
     if (!known) return [{ id, label, hint, available: true }];
     const names = Object.entries(channels).flatMap(([code, name]) => (known.has(code) ? [name] : []));
     if (!names.length) return id === "lainnya" ? [] : [{ id, label, hint: "Belum tersedia", available: false }];
     const shown = names.slice(0, MAX_NAMES).join(", ") + (names.length > MAX_NAMES ? ", dan lainnya" : "");
-    return [{ id, label, hint: id === "qris" ? hint : shown, available: true }];
+    return [{ id, label, hint: shown, available: true }];
   });
 }

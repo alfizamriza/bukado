@@ -58,16 +58,28 @@ export function isPaymentConfigured(): boolean {
   }
 }
 
+export type KipayEnv = { apiKey: string; webhookSecret: string | null; production: boolean };
+
 /**
- * QRIS KiPay khusus Sandbox (opsional, hanya untuk admin). null = fitur mati.
+ * QRIS KiPay (opsional). null = fitur mati.
+ * production=false: hanya panel uji admin. production=true: QRIS untuk pelanggan.
  * webhookSecret kosong = webhook ditolak, tetapi "Cek status" tetap bisa dipakai.
  */
-export function kipayEnv(): { apiKey: string; webhookSecret: string | null } | null {
+export function kipayEnv(): KipayEnv | null {
   const apiKey = process.env.KIPAY_API_KEY?.trim() ?? "";
   const secret = process.env.KIPAY_WEBHOOK_SECRET?.trim() ?? "";
   // Kunci dipakai di dalam URL, jadi hanya karakter aman yang diterima.
   if (!/^[A-Za-z0-9_-]{16,128}$/.test(apiKey)) return null;
-  return { apiKey, webhookSecret: secret.length >= 16 ? secret : null };
+  return { apiKey, webhookSecret: secret.length >= 16 ? secret : null, production: process.env.KIPAY_IS_PRODUCTION?.trim() === "true" };
+}
+
+/**
+ * QRIS boleh ditawarkan ke pelanggan. Webhook secret wajib: tanpa webhook, pelanggan
+ * yang menutup halaman setelah membayar tidak akan tercatat lunas.
+ */
+export function isKipayQrisReady(): boolean {
+  const env = kipayEnv();
+  return Boolean(env?.production && env.webhookSecret);
 }
 
 /**

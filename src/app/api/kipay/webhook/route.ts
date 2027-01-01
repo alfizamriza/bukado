@@ -1,17 +1,18 @@
 import { kipayEnv } from "@/lib/env.server";
 import { settleKipay } from "@/lib/payments/kipay";
-import { KIPAY_SANDBOX_TRX, verifyKipaySignature } from "@/lib/payments/kipay-core";
+import { isKipayTrxId, verifyKipaySignature } from "@/lib/payments/kipay-core";
 
 const reply = (status: number, message: string) => Response.json({ ok: status < 300, message }, { status });
 
 /**
- * Webhook KiPay (https://<domain>/api/kipay/webhook), khusus Sandbox.
+ * Webhook KiPay (https://<domain>/api/kipay/webhook).
  * Isi payload hanya dipakai untuk mengambil nomor transaksi; status dan nominalnya
  * dibaca ulang dari KiPay (settleKipay). 5xx membuat KiPay mengirim ulang.
  */
 export async function POST(request: Request) {
-  const secret = kipayEnv()?.webhookSecret;
-  if (!secret) return reply(503, "Webhook KiPay belum dikonfigurasi");
+  const env = kipayEnv();
+  const secret = env?.webhookSecret;
+  if (!env || !secret) return reply(503, "Webhook KiPay belum dikonfigurasi");
 
   const rawBody = await request.text();
   if (rawBody.length > 64_000) return reply(413, "Payload terlalu besar");
@@ -32,7 +33,7 @@ export async function POST(request: Request) {
   // webhook.test, expired, dan cancelled cukup diakui: batas waktu pesanan diatur sendiri.
   if (payload?.event !== "transaction.paid") return reply(200, "OK");
   const trxId = payload.transaction?.trx_id;
-  if (typeof trxId !== "string" || !KIPAY_SANDBOX_TRX.test(trxId)) return reply(200, "Bukan transaksi Sandbox, diabaikan");
+  if (typeof trxId !== "string" || !isKipayTrxId(trxId, env.production)) return reply(200, "Mode transaksi berbeda, diabaikan");
 
   const result = await settleKipay(trxId);
   return reply(result.status === "error" || result.status === "pending" ? 500 : 200, result.message);

@@ -27,7 +27,7 @@ type Props = {
   onCancel?: () => void;
 };
 
-/** Pilih jenis metode dulu; form DOKU hanya menampilkan channel dari jenis itu. */
+/** Pilih jenis metode dulu: QRIS dibuka di halaman ini, jenis lain lewat form DOKU. */
 export function MethodPicker({ options, pending, error, onChoose, onCancel }: Props) {
   const [selected, setSelected] = useState<MethodId | null>(null);
 
@@ -50,7 +50,10 @@ export function MethodPicker({ options, pending, error, onChoose, onCancel }: Pr
           >
             <span className={selected === o.id ? "text-primary" : "text-ink"}>{ICONS[o.id]}</span>
             <span className="min-w-0 flex-1">
-              <span className="block font-bold text-ink">{o.label}</span>
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-bold text-ink">
+                {o.label}
+                {o.recommended ? <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-white">Direkomendasikan</span> : null}
+              </span>
               <span className="block text-sm text-muted">{o.hint}</span>
             </span>
             <input
