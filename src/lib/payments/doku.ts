@@ -39,9 +39,16 @@ export type CheckoutRequest = {
   customer: { name: string; email: string | null };
   /** Tujuan tombol "Kembali ke merchant" setelah bayar. */
   returnUrl: string;
+  /** Batas waktu form (menit). Bawaan: PAYMENT_WINDOW_HOURS. */
+  dueMinutes?: number;
+  /** Channel yang ditampilkan. Kosong = semua yang aktif di akun DOKU. */
+  channels?: string[];
 };
 
-export type CheckoutResult = { ok: true; tokenId: string; paymentUrl: string } | { ok: false; error: string };
+export type CheckoutResult =
+  /** `channels` = channel aktif yang benar-benar ditampilkan DOKU di form ini. */
+  | { ok: true; tokenId: string; paymentUrl: string; channels: string[] }
+  | { ok: false; error: string };
 
 /**
  * Buat sesi DOKU Checkout. Nominal sudah dihitung server; satu line item
@@ -60,7 +67,11 @@ export async function createCheckoutPayment(req: CheckoutRequest): Promise<Check
       auto_redirect: false,
       line_items: [{ id: req.orderCode, name: req.itemName.slice(0, 255), price: req.grossAmount, quantity: 1 }],
     },
-    payment: { payment_due_date: PAYMENT_WINDOW_HOURS * 60 },
+    payment: {
+      payment_due_date: req.dueMinutes ?? PAYMENT_WINDOW_HOURS * 60,
+      // Channel yang tidak aktif diabaikan DOKU; bila semuanya tidak aktif, DOKU menjawab 400.
+      ...(req.channels ? { payment_method_types: req.channels } : {}),
+    },
     customer: {
       // DOKU: nama hanya huruf (wajib untuk sebagian paylater); email opsional.
       name: req.customer.name.replace(/[^A-Za-z ]/g, " ").replace(/\s+/g, " ").trim().slice(0, 255) || "Pelanggan",
@@ -77,16 +88,19 @@ export async function createCheckoutPayment(req: CheckoutRequest): Promise<Check
       cache: "no-store",
     });
     const json = (await res.json().catch(() => null)) as {
-      response?: { payment?: { token_id?: string; url?: string } };
+      response?: { payment?: { token_id?: string; url?: string; payment_method_types?: string[] } };
       error_messages?: string[];
       message?: string[];
     } | null;
     const payment = json?.response?.payment;
     if (!res.ok || !payment?.token_id || !payment.url) {
       console.error("[doku] gagal membuat checkout", res.status, json?.error_messages ?? json?.message);
+      if ([json?.error_messages, json?.message].flat().some((m) => /channel is inactive/i.test(m ?? ""))) {
+        return { ok: false, error: "Metode ini belum tersedia. Pilih metode lain." };
+      }
       return { ok: false, error: "Gagal menghubungi DOKU. Coba lagi sebentar lagi." };
     }
-    return { ok: true, tokenId: payment.token_id, paymentUrl: payment.url };
+    return { ok: true, tokenId: payment.token_id, paymentUrl: payment.url, channels: payment.payment_method_types ?? [] };
   } catch (err) {
     console.error("[doku] error jaringan", err);
     return { ok: false, error: "Gagal menghubungi DOKU. Periksa koneksi lalu coba lagi." };

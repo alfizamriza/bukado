@@ -123,7 +123,14 @@ export async function processDokuPayment(payload: unknown, reference: string): P
     }
   } else if (action === "expired") {
     // Hanya order yang masih pending; order lunas tidak pernah diturunkan statusnya di sini.
-    const { error } = await db.from("orders").update({ status: "expired", midtrans_transaction_id: transactionId }).eq("id", order.id).eq("status", "pending");
+    // Satu percobaan bisa habis waktu (mis. OVO) padahal pelanggan masih boleh membayar
+    // dengan metode lain, jadi pesanan baru ditutup setelah batas waktunya sendiri lewat.
+    const { error } = await db
+      .from("orders")
+      .update({ status: "expired", midtrans_transaction_id: transactionId })
+      .eq("id", order.id)
+      .eq("status", "pending")
+      .lte("expires_at", new Date(Date.now() + 60_000).toISOString());
     if (error) return reply(500, "Gagal memperbarui order");
   }
 

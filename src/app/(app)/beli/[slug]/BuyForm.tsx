@@ -249,7 +249,7 @@ export function BuyForm({ slug, template, packages, rules, paymentReady, extendP
           {quote ? `Bayar ${formatRupiah(quote.total)}` : "Bayar"}
         </LoadingButton>
         {!agree ? <p className="-mt-3 text-center text-xs text-muted">Centang &ldquo;Saya mengerti&rdquo; untuk melanjutkan.</p> : null}
-        <p className="-mt-2 text-center text-xs text-muted">Pembayaran aman lewat DOKU (QRIS, e-wallet, virtual account, kartu).</p>
+        <p className="-mt-2 text-center text-xs text-muted">Metode pembayaran (QRIS, e-wallet, atau transfer bank) dipilih di langkah berikutnya. Diproses aman oleh DOKU.</p>
       </aside>
     </form>
   );

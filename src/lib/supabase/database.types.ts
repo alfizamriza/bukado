@@ -103,6 +103,8 @@ export type OrderRow = {
   paid_at: string | null;
   expires_at: string;
   retention_days: number;
+  payment_channels: string[] | null;
+  payment_method: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -331,6 +333,8 @@ export type Database = {
         | "midtrans_transaction_id"
         | "payment_type"
         | "paid_at"
+        | "payment_channels"
+        | "payment_method"
         | "retention_days"
         | "created_at"
         | "updated_at"

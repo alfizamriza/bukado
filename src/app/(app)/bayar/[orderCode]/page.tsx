@@ -5,6 +5,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { requireUser } from "@/lib/auth";
 import { isPaymentConfigured } from "@/lib/env.server";
 import { formatDateTimeWib, formatRupiah } from "@/lib/format";
+import { isMethodId, methodOptions } from "@/lib/payments/methods";
 import { isOrderExpired } from "@/lib/payments/order-status";
 import { createClient } from "@/lib/supabase/server";
 import { PaymentPanel } from "./PaymentPanel";
@@ -33,6 +34,10 @@ async function Pay({ params }: Pick<PageProps<"/bayar/[orderCode]">, "params">) 
     .maybeSingle();
   if (!order) notFound();
 
+  // Query terpisah: halaman tetap jalan walau kolom ini belum ada (migrasi 15).
+  const { data: choice } = await supabase.from("orders").select("payment_channels, payment_method").eq("order_code", orderCode).maybeSingle();
+  const method = isMethodId(choice?.payment_method) ? choice.payment_method : null;
+
   const ready = isPaymentConfigured();
   const expired = isOrderExpired(order);
 
@@ -50,7 +55,8 @@ async function Pay({ params }: Pick<PageProps<"/bayar/[orderCode]">, "params">) 
         orderCode={order.order_code}
         initialStatus={order.status}
         initialExpired={expired}
-        paymentUrl={order.snap_redirect_url}
+        methods={methodOptions(choice?.payment_channels)}
+        initialForm={method && order.snap_redirect_url ? { method, paymentUrl: order.snap_redirect_url } : null}
         expiresLabel={formatDateTimeWib(order.expires_at)}
         editorHref={`/editor/${order.project_id}`}
         ready={ready}
