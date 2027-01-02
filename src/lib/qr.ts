@@ -1,5 +1,6 @@
 import QRCode from "qrcode";
 import { z } from "zod";
+import { buildDoodleSvg, canDoodle } from "./qr-doodle";
 import { distanceToEdge, insidePolygon, QR_SHAPES, shapeAroundUnitSquare, type Point } from "./qr-shapes";
 
 /*
@@ -20,6 +21,16 @@ export const qrConfigSchema = z
     frame: z.enum(["none", "card"]).default("card"),
     label: z.string().trim().max(32).default("Scan, buka, senyum"),
     logo: z.boolean().default(true),
+    /** Gaya Coretan. Bila ada, bentuk, gaya titik, bingkai, dan logo tidak dipakai. */
+    doodle: z
+      .object({
+        says: z.string().trim().max(24),
+        seed: z.number().int().min(0).max(999_999),
+        /** Warna isi gambar. */
+        tint: z.string().regex(HEX),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 
@@ -48,6 +59,12 @@ export function contrastRatio(a: string, b: string): number {
   };
   const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
   return (hi! + 0.05) / (lo! + 0.05);
+}
+
+/** Kontras terendah antara garis QR dan semua warna di belakangnya. */
+export function qrContrast(config: QrConfig): number {
+  const paper = contrastRatio(config.fg, config.bg);
+  return config.doodle ? Math.min(paper, contrastRatio(config.fg, config.doodle.tint)) : paper;
 }
 
 const QUIET = 4;
@@ -92,6 +109,7 @@ function placeShape(shape: Exclude<QrConfig["shape"], "square">, n: number, cell
 
 /** SVG lengkap (string). `px` = lebar keluaran. */
 export function buildQrSvg(text: string, config: QrConfig, px = 512): string {
+  if (config.doodle && canDoodle(text)) return buildDoodleSvg(text, { ...config.doodle, fg: config.fg, bg: config.bg }, px);
   // Logo menutup bagian tengah → koreksi galat tertinggi (H, ~30%).
   const qr = QRCode.create(text, { errorCorrectionLevel: config.logo ? "H" : "M" });
   const n = qr.modules.size;
