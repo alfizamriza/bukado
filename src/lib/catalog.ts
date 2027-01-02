@@ -1,8 +1,10 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { applyPromo } from "@/lib/promo";
 import { createPublicClient, storagePublicUrl } from "@/lib/supabase/public";
 
 export { filterTemplates, normalizeSearch } from "@/lib/catalog-search";
+export { applyPromo } from "@/lib/promo";
 
 export const CATALOG_TAG = "catalog";
 
@@ -35,13 +37,10 @@ export type CatalogTemplate = {
   category: { slug: string; name: string };
 };
 
-export type Catalog = { categories: CatalogCategory[]; templates: CatalogTemplate[] };
+/** Bagian data yang dipakai kartu katalog. */
+export type CardTemplate = Pick<CatalogTemplate, "slug" | "name" | "pricePerDay" | "effectivePricePerDay" | "promoPercent" | "isFree" | "freeDays">;
 
-/** Harga per hari setelah promo katalog. Dibulatkan ke rupiah terdekat. */
-export function applyPromo(price: number, promoPercent: number, promoUntil: string | null, nowMs: number): { price: number; percent: number } {
-  const active = promoPercent > 0 && (!promoUntil || Date.parse(promoUntil) > nowMs);
-  return active ? { price: Math.round((price * (100 - promoPercent)) / 100), percent: promoPercent } : { price, percent: 0 };
-}
+export type Catalog = { categories: CatalogCategory[]; templates: CatalogTemplate[] };
 
 /**
  * Seluruh katalog publik (kategori aktif + template tampil), di-cache bersama.
