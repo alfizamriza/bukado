@@ -4,6 +4,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 /** Bucket PRIVAT tanda tangan penerima (template Janji Tahun Baru). */
 export const JANJI_BUCKET = "janji-signatures";
 export const JANJI_TEMPLATE_KEY = "janji-tahun-baru";
+/** Template undangan: penerima hanya mengirim tanda tangan, tanpa harapan. */
+export const INVITE_TEMPLATE_KEY = "misi-si-jaring";
 /** Maksimal kiriman per jenis per projek. */
 export const MAX_JANJI_PER_KIND = 10;
 export const MAX_SIGNATURE_BYTES = 1024 * 1024;
@@ -11,6 +13,10 @@ export const MAX_WISH_CHARS = 500;
 const SIGNED_URL_SECONDS = 600;
 
 export type JanjiKind = "signature" | "wish";
+/** Jenis kiriman yang diterima sebuah template; kosong = template tidak menerima kiriman. */
+export const acceptedKinds = (componentKey: string | undefined): JanjiKind[] =>
+  componentKey === JANJI_TEMPLATE_KEY ? ["signature", "wish"] : componentKey === INVITE_TEMPLATE_KEY ? ["signature"] : [];
+
 export type JanjiResponse = { id: string; kind: JanjiKind; text: string | null; url: string | null; createdAt: string };
 
 /** Daftar tanda tangan & harapan satu projek (+ signed URL). Panggil HANYA setelah kepemilikan diverifikasi. */
