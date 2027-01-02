@@ -5,7 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { deleteBoothStrip } from "@/lib/booth/server";
 import { deleteJanjiResponse } from "@/lib/janji/server";
 import { UUID_RE } from "@/lib/projects/server";
-import { contrastRatio, qrConfigSchema } from "@/lib/qr";
+import { qrConfigSchema, qrContrast } from "@/lib/qr";
 import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 
@@ -18,7 +18,7 @@ export async function saveQrConfig(input: { projectId: string; config: unknown }
   if (!UUID_RE.test(input.projectId)) return { ok: false, error: "Projek tidak valid." };
   const parsed = qrConfigSchema.safeParse(input.config);
   if (!parsed.success) return { ok: false, error: "Desain QR tidak valid." };
-  if (contrastRatio(parsed.data.fg, parsed.data.bg) < 3) return { ok: false, error: "Warna QR dan latar terlalu mirip; QR bisa sulit dipindai." };
+  if (qrContrast(parsed.data) < 3) return { ok: false, error: "Warna QR dan latar terlalu mirip; QR bisa sulit dipindai." };
 
   const supabase = await createClient();
   const { data, error } = await supabase
