@@ -21,6 +21,7 @@ const BUCKET_TABLE = {
   "project-images": "project_images",
   "booth-strips": "booth_strips",
   "janji-signatures": "janji_responses",
+  "project-audio": "project_audio",
 } as const;
 
 export type PurgeReport = { mode: "catat" | "hapus"; berakhir: number; siapDihapus: number; email: number; projek: number; file: number; gagal: number };

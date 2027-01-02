@@ -1,9 +1,9 @@
 import "server-only";
 import { validateSlug } from "@/lib/slug";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { collectImageUrls } from "@/templates/editor-model";
+import { collectAudioUrls, collectImageUrls } from "@/templates/editor-model";
 import type { TemplateData, TemplateDefinition } from "@/templates/types";
-import { PROJECT_IMAGES_BUCKET, projectImagePrefix } from "./server";
+import { PROJECT_AUDIO_BUCKET, PROJECT_IMAGES_BUCKET, projectAudioPrefix, projectImagePrefix } from "./server";
 
 /** Slug tersedia untuk projek ini? (unik di projects.slug + riwayat slug projek lain) */
 export async function isSlugAvailable(slug: string, projectId: string): Promise<boolean> {
@@ -78,5 +78,24 @@ export async function cleanupOrphanImages(projectId: string, def: TemplateDefini
     return 0;
   }
   await db.from("project_images").delete().in("id", orphans.map((o) => o.id));
+  return orphans.length;
+}
+
+/** Hapus rekaman suara yang tidak dipakai lagi; aturannya sama dengan gambar. */
+export async function cleanupOrphanAudio(projectId: string, def: TemplateDefinition, data: TemplateData): Promise<number> {
+  if (!def.schema.sections.some((s) => s.fields.some((f) => f.type === "audio" || (f.type === "list" && f.item.some((i) => i.type === "audio"))))) return 0;
+  const db = createAdminClient();
+  const prefix = projectAudioPrefix(projectId);
+  const used = new Set(collectAudioUrls(def, data).filter((u) => u.startsWith(prefix)).map((u) => `${projectId}/${u.slice(prefix.length)}`));
+  const before = new Date(Date.now() - ORPHAN_GRACE_MS).toISOString();
+  const { data: rows } = await db.from("project_audio").select("id, path").eq("project_id", projectId).lt("created_at", before);
+  const orphans = (rows ?? []).filter((r) => !used.has(r.path));
+  if (!orphans.length) return 0;
+  const { error } = await db.storage.from(PROJECT_AUDIO_BUCKET).remove(orphans.map((o) => o.path));
+  if (error) {
+    console.error("[cleanup] audio", error.message);
+    return 0;
+  }
+  await db.from("project_audio").delete().in("id", orphans.map((o) => o.id));
   return orphans.length;
 }

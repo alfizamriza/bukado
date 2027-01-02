@@ -24,7 +24,7 @@ export default function PrivacyPage() {
             <strong className="text-ink">Data akun:</strong> email, nama, dan foto profil (jika masuk dengan Google), serta kata sandi yang disimpan dalam bentuk hash (tidak bisa dibaca, termasuk oleh kami).
           </li>
           <li>
-            <strong className="text-ink">Isi projek:</strong> teks, foto, tanda tangan, pilihan musik atau tautan Spotify, dan isi lain yang kamu masukkan ke template.
+            <strong className="text-ink">Isi projek:</strong> teks, foto, rekaman suara, tanda tangan, pilihan musik atau tautan Spotify, dan isi lain yang kamu masukkan ke template.
           </li>
           <li>
             <strong className="text-ink">Data transaksi:</strong> kode order, template, durasi, nominal, metode, dan status pembayaran. Data kartu atau rekening diproses langsung oleh
@@ -76,7 +76,7 @@ export default function PrivacyPage() {
           <li>Data dikirim melalui koneksi terenkripsi (HTTPS). Akses data dibatasi per akun di tingkat basis data.</li>
           <li>Tanda tangan penerima disimpan di penyimpanan privat dan hanya dapat diunduh pemilik projek melalui link sementara.</li>
           <li>
-            Foto projek sewa, foto photobooth, dan tanda tangan penerima dihapus permanen {MEDIA_RETENTION_DAYS} hari setelah masa aktif berakhir bila projek tidak diperpanjang.
+            Foto dan rekaman suara projek sewa, foto photobooth, dan tanda tangan penerima dihapus permanen {MEDIA_RETENTION_DAYS} hari setelah masa aktif berakhir bila projek tidak diperpanjang.
             Projek yang dibeli sebelum aturan ini berlaku tetap disimpan 30 hari, kecuali sudah diperpanjang dengan aturan baru.
           </li>
           <li>

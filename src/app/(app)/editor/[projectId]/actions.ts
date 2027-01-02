@@ -3,8 +3,8 @@
 import { z } from "zod";
 import { getCurrentUser, type CurrentUser } from "@/lib/auth";
 import { canEdit, projectAccess } from "@/lib/projects/access";
-import { checkSlugFor, cleanupOrphanImages, runPublish, type SlugAvailability } from "@/lib/projects/publish";
-import { projectImagePrefix, UUID_RE } from "@/lib/projects/server";
+import { checkSlugFor, cleanupOrphanAudio, cleanupOrphanImages, runPublish, type SlugAvailability } from "@/lib/projects/publish";
+import { projectAudioPrefix, projectImagePrefix, UUID_RE } from "@/lib/projects/server";
 import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 import { parseSpotifyTrack, spotifyTrackUrl } from "@/lib/spotify";
@@ -60,7 +60,7 @@ async function prepare(input: unknown, mode: "draft" | "publish"): Promise<Prepa
   const def = t ? getTemplateDefinition(t.component_key) : undefined;
   if (!def) return { ok: false, error: "Template tidak dikenal." };
 
-  const result = validateTemplateData(def, data, { draft: mode === "draft", imageUrlPrefix: projectImagePrefix(projectId) });
+  const result = validateTemplateData(def, data, { draft: mode === "draft", imageUrlPrefix: projectImagePrefix(projectId), audioUrlPrefix: projectAudioPrefix(projectId) });
   if (!result.ok) {
     return {
       ok: false,
@@ -121,6 +121,7 @@ export async function publishProject(input: { projectId: string; title: string; 
   if (!result.ok) return result;
 
   await cleanupOrphanImages(prep.projectId, prep.def, prep.data).catch((err) => console.error("[cleanup]", err));
+  await cleanupOrphanAudio(prep.projectId, prep.def, prep.data).catch((err) => console.error("[cleanup]", err));
   return result;
 }
 

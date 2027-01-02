@@ -10,12 +10,23 @@ export const PROJECT_IMAGES_BUCKET = "project-images";
 /** Batas jumlah gambar yang pernah diunggah per projek. */
 export const MAX_IMAGES_PER_PROJECT = 40;
 
+/** Rekaman suara (WAV mono, lihat src/lib/audio/wav.ts). */
+export const PROJECT_AUDIO_BUCKET = "project-audio";
+/** Batas jumlah rekaman yang tersimpan per projek. */
+export const MAX_AUDIO_PER_PROJECT = 10;
+
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /** Prefix URL publik gambar milik satu projek. Field gambar hanya boleh berisi URL ini. */
 export function projectImagePrefix(projectId: string): string {
   const base = publicEnv().NEXT_PUBLIC_SUPABASE_URL.replace(/\/+$/, "");
   return `${base}/storage/v1/object/public/${PROJECT_IMAGES_BUCKET}/${projectId}/`;
+}
+
+/** Prefix URL publik rekaman suara milik satu projek. */
+export function projectAudioPrefix(projectId: string): string {
+  const base = publicEnv().NEXT_PUBLIC_SUPABASE_URL.replace(/\/+$/, "");
+  return `${base}/storage/v1/object/public/${PROJECT_AUDIO_BUCKET}/${projectId}/`;
 }
 
 export type EditorProject = {

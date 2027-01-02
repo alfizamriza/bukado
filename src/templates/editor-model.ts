@@ -58,19 +58,28 @@ export function normalizeTemplateData(def: TemplateDefinition, raw: unknown): Te
 
 /** Semua URL gambar yang dipakai data (untuk pembersihan file yatim). */
 export function collectImageUrls(def: TemplateDefinition, data: TemplateData): string[] {
+  return collectUrls(def, data, "image");
+}
+
+/** Semua URL rekaman suara yang dipakai data. */
+export function collectAudioUrls(def: TemplateDefinition, data: TemplateData): string[] {
+  return collectUrls(def, data, "audio");
+}
+
+function collectUrls(def: TemplateDefinition, data: TemplateData, type: "image" | "audio"): string[] {
   const urls: string[] = [];
   for (const section of def.schema.sections) {
     const value = data.sections[section.id];
     if (!value) continue;
     for (const field of section.fields) {
-      if (field.type === "image") {
+      if (field.type === type) {
         const v = value[field.key];
         if (typeof v === "string" && v) urls.push(v);
       } else if (field.type === "list") {
-        const imageKeys = field.item.filter((f) => f.type === "image").map((f) => f.key);
-        if (!imageKeys.length) continue;
+        const keys = field.item.filter((f) => f.type === type).map((f) => f.key);
+        if (!keys.length) continue;
         for (const item of (value[field.key] as Record<string, unknown>[] | undefined) ?? []) {
-          for (const k of imageKeys) {
+          for (const k of keys) {
             const v = item[k];
             if (typeof v === "string" && v) urls.push(v);
           }

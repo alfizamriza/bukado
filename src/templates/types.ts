@@ -41,6 +41,8 @@ export type ImageField = FieldBase & {
   /** Isi dengan menggambar (mis. tanda tangan) di editor, bukan mengunggah foto. */
   draw?: boolean;
 };
+/** Rekaman suara: direkam atau diunggah di editor, disimpan sebagai URL publik (WAV mono). */
+export type AudioField = FieldBase & { type: "audio" };
 export type ColorField = FieldBase & { type: "color" };
 /** Koordinat lokasi; disimpan sebagai "lat,lng" (lihat src/lib/coords.ts). */
 export type CoordsField = FieldBase & { type: "coords" };
@@ -64,6 +66,7 @@ export type ScalarField =
   | TimeField
   | UrlField
   | ImageField
+  | AudioField
   | ColorField
   | SelectField
   | CoordsField;

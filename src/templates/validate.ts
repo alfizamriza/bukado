@@ -40,6 +40,8 @@ export type ValidateOptions = {
    * (gambar hasil upload ke projek itu sendiri). Dipakai di server.
    */
   imageUrlPrefix?: string;
+  /** Sama seperti `imageUrlPrefix`, untuk rekaman suara. */
+  audioUrlPrefix?: string;
 };
 
 function optional<T extends z.ZodType<string>>(schema: T, required: boolean | undefined) {
@@ -72,6 +74,13 @@ function scalarSchema(field: ScalarField, opts: ValidateOptions): z.ZodType<stri
         ? httpUrl.refine((v) => v.startsWith(prefix) && !v.slice(prefix.length).includes(".."), `${field.label}: gambar harus diunggah lewat editor.`)
         : httpUrl;
       return optional(img, required);
+    }
+    case "audio": {
+      const prefix = opts.audioUrlPrefix;
+      const audio = prefix
+        ? httpUrl.refine((v) => v.startsWith(prefix) && !v.slice(prefix.length).includes(".."), `${field.label}: rekaman harus dibuat lewat editor.`)
+        : httpUrl;
+      return optional(audio, required);
     }
     case "color":
       return optional(z.string().regex(HEX, `${field.label}: warna tidak valid.`), required);

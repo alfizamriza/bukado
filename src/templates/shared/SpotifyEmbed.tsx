@@ -14,6 +14,8 @@ import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
 type Controller = {
   play: () => void;
   togglePlay: () => void;
+  pause: () => void;
+  resume: () => void;
   destroy: () => void;
   addListener: (event: "ready" | "playback_update", cb: (e: { data?: { isPaused?: boolean } }) => void) => void;
 };
@@ -56,6 +58,9 @@ function loadSpotifyApi(): Promise<IFrameAPI> {
 export type SpotifyHandle = {
   /** Mulai putar (panggil di dalam gestur tamu). Bila player belum siap, diputar begitu siap. */
   play: () => void;
+  pause: () => void;
+  /** Lanjutkan dari titik jeda (bukan dari awal). */
+  resume: () => void;
 };
 
 export function SpotifyEmbed({
@@ -82,6 +87,11 @@ export function SpotifyEmbed({
       if (controller.current) controller.current.play();
       else pending.current = true;
     },
+    pause: () => {
+      pending.current = false;
+      controller.current?.pause();
+    },
+    resume: () => controller.current?.resume(),
   }));
 
   useEffect(() => {

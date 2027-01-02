@@ -6,6 +6,7 @@ import { formatCoords, parseCoords } from "@/lib/coords";
 import { emptyItem } from "@/templates/editor-model";
 import type { Field, ListField, ScalarField } from "@/templates/types";
 import { SignaturePad, type SignaturePadHandle } from "@/templates/shared/SignaturePad";
+import { AudioInput } from "./AudioInput";
 import { CameraCapture } from "./CameraCapture";
 import { ImageCropper } from "./ImageCropper";
 
@@ -144,6 +145,10 @@ export function ScalarInput({
       break;
     case "image":
       control = <ImageInput id={id} aspect={field.aspect} value={value} onChange={onChange} uploadUrl={uploadUrl} label={field.label} camera={field.camera} draw={field.draw} />;
+      break;
+    case "audio":
+      // Rute upload suara bersebelahan dengan rute gambar projek yang sama.
+      control = <AudioInput id={id} value={value} onChange={onChange} uploadUrl={uploadUrl.replace(/\/images$/, "/audio")} label={field.label} />;
       break;
   }
 
