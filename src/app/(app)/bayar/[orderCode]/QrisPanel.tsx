@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { LoadingButton } from "@/components/ui/LoadingButton";
 import { Alert } from "@/components/ui/form";
+import { formatCountdown } from "@/lib/format";
 import type { QrisView } from "@/lib/payments/kipay";
 
 type Props = { qris: QrisView; orderCode: string; renewing: boolean; error: string | null; onRenew: () => void };
@@ -47,7 +48,7 @@ export function QrisPanel({ qris, orderCode, renewing, error, onRenew }: Props) 
         {qris.uniqueCode > 0 ? <p className="mt-1 text-sm text-muted">Termasuk kode unik {rupiah(qris.uniqueCode)} supaya pembayaranmu dikenali.</p> : null}
       </div>
       <p className="text-sm font-semibold text-ink">
-        Berlaku <span className="font-mono tabular-nums">{left === null ? "--:--" : `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`}</span> lagi
+        Berlaku <span className="font-mono tabular-nums">{left === null ? "--:--:--" : formatCountdown(left)}</span> lagi
       </p>
       <p className="max-w-sm text-sm text-muted">Scan dari aplikasi e-wallet atau bank. Kalau membayar dari HP ini, simpan gambarnya lalu pilih dari galeri di menu scan QRIS.</p>
       <a href={qris.image} download={`QRIS-${orderCode}.png`} className="btn btn-outline px-4 py-2 text-sm">

@@ -22,3 +22,8 @@ export function formatDateWib(iso: string): string {
 export function requestTimeMs(): number {
   return Date.now();
 }
+
+/** Detik → "01:58:55" (jam:menit:detik). */
+export function formatCountdown(seconds: number): string {
+  return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60].map((n) => String(n).padStart(2, "0")).join(":");
+}

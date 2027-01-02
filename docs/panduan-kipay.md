@@ -27,8 +27,8 @@ Jangan kirim API Key atau secret lewat chat, dan jangan commit `.env.local`.
 
 ## Yang dilihat pelanggan
 
-- Nominal QRIS = total pesanan + kode unik dari KiPay, dan harus dibayar persis.
-- Satu kode QRIS berlaku sekitar 15 menit. Setelah habis, pelanggan membuat kode baru untuk pesanan yang sama.
+- Nominal QRIS = total pesanan, ditambah kode unik bila KiPay memberikannya, dan harus dibayar persis.
+- Satu kode QRIS berlaku selama waktu dari KiPay (Production: 2 jam, Sandbox: 15 menit). Setelah habis, pelanggan membuat kode baru untuk pesanan yang sama.
 - Halaman berubah lunas lewat webhook. Selama halaman terbuka, server juga menanyakan statusnya ke KiPay.
 
 Pesanan lunas tercatat dengan jenis `KIPAY_QRIS` (Production) atau `KIPAY_SANDBOX` (uji). Laporan admin
