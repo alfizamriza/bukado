@@ -20,7 +20,7 @@ export const LOOKS: Record<string, Look> = {
 };
 
 export type Spot = { x: number; y: number; w: number; h: number; on: number };
-export type Frame = { u: number; pins: Spot[]; cake: Spot; photos: Spot[]; shards: Spot[] };
+export type Frame = { u: number; /** terang lorong, 0 gelap sampai 1 krem */ light: number; pins: Spot[]; cake: Spot; photos: Spot[]; shards: Spot[] };
 export type WorldOptions = {
   look: Look;
   photos: string[];
@@ -652,7 +652,7 @@ export class World {
     this.raf = requestAnimationFrame(this.tick);
     const ms = now - this.last;
     this.last = now;
-    const dt = Math.min(ms, 60) / 1000;
+    const dt = Math.min(ms, 250) / 1000; // tetap mengikuti waktu nyata di perangkat lambat
     this.time += dt;
     this.shared.uTime.value = this.time;
     const level = this.governor.sample(ms);
@@ -778,6 +778,7 @@ export class World {
     const none: Spot[] = [];
     this.options.onFrame({
       u: this.u,
+      light: 0,
       pins: this.step === "buka" ? PINS.slice(0, this.options.pins).map(([x, y, z]) => this.spot(this.v.set(x, y, z), 0, 0, clamp(1 - this.u * 5, 0, 1))) : none,
       cake: this.spot(this.v.copy(CAKE).add(this.tmpA.set(0, 0.9, 0)), 2.1, 2.4, this.step === "lilin" ? 1 : 0),
       photos: none,
@@ -880,7 +881,7 @@ export class World {
     this.renderer.setRenderTarget(this.effects.sceneTarget);
     this.renderer.render(this.tunnel, this.camera);
     if (QUALITY[this.tier].post) this.effects.finish({ sunAt: this.sunAt.set(0.5, 0.5), bloom: mix(0.8, 0.25, done), rays: 0, pixel: 1, ink: false });
-    this.options.onFrame({ u: this.u, pins: [], cake: { x: 0, y: 0, w: 0, h: 0, on: 0 }, photos, shards });
+    this.options.onFrame({ u: this.u, light: done, pins: [], cake: { x: 0, y: 0, w: 0, h: 0, on: 0 }, photos, shards });
   }
 
   /* ---------- Letak di layar ---------- */

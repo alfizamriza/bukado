@@ -342,7 +342,18 @@ export function Lorong({ content, world, frameRef, next }: Base & { content: Con
   const [uniting, setUniting] = useState(false);
   const layer = useRef<HTMLDivElement>(null);
   const glide = useGlide();
+  const waiting = useRef(false);
+  const nextRef = useRef(next);
+  useEffect(() => {
+    nextRef.current = next;
+  });
   const draw = useCallback((f: Frame) => {
+    // Ucapan menunggu lorong benar-benar terang, bukan hitungan waktu: di perangkat lambat keduanya berbeda.
+    if (waiting.current && f.light >= 0.9) {
+      waiting.current = false;
+      nextRef.current();
+      return;
+    }
     layer.current?.querySelectorAll<HTMLElement>(".photo").forEach((el, i) => place(el, f.photos[i]));
     layer.current?.querySelectorAll<HTMLElement>(".shard").forEach((el, i) => place(el, f.shards[i], 52));
   }, []);
@@ -351,15 +362,6 @@ export function Lorong({ content, world, frameRef, next }: Base & { content: Con
     world?.collect(i);
     setGot((g) => (g.includes(i) ? g : [...g, i]));
   };
-  const nextRef = useRef(next);
-  useEffect(() => {
-    nextRef.current = next;
-  });
-  useEffect(() => {
-    if (!uniting) return;
-    const t = setTimeout(() => nextRef.current(), world ? 2900 : 0);
-    return () => clearTimeout(t);
-  }, [uniting, world]);
   const all = got.length === SHARDS;
   const counter = (
     <div className="mj-count" role="status">
@@ -435,6 +437,7 @@ export function Lorong({ content, world, frameRef, next }: Base & { content: Con
                   className="mj-btn"
                   onClick={() => {
                     world.unite();
+                    waiting.current = true;
                     setUniting(true);
                   }}
                 >
