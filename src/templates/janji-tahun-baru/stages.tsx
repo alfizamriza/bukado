@@ -6,19 +6,8 @@ import type { RenderMode } from "../types";
 import { Fireworks } from "./Fireworks";
 import { buildPortalSource } from "./portalSource";
 import { StarPortal, TempleNight, WarpField } from "./scenes";
+import { sendResponse } from "../shared/respond";
 import { createTempleFireworks } from "./templeFireworks";
-
-/** Kirim tanda tangan/harapan penerima ke server (hanya mode live). */
-export async function sendResponse(giftSlug: string, form: FormData): Promise<string | null> {
-  try {
-    const res = await fetch(`/api/janji/${encodeURIComponent(giftSlug)}`, { method: "POST", body: form });
-    if (res.ok) return null;
-    const body = (await res.json().catch(() => ({}))) as { error?: string };
-    return body.error ?? "Gagal mengirim. Coba lagi.";
-  } catch {
-    return "Koneksi terputus. Coba lagi.";
-  }
-}
 
 /* ------------------------------------------------------------------ 1. pembuka */
 export function Opening({ to, title, onNext }: { to: string; title: string; onNext: () => void }) {

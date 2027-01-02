@@ -23,6 +23,9 @@ import KotakRinduThumbnail from "./kotak-rindu/Thumbnail";
 import KolamTenang from "./kolam-tenang/Component";
 import { kolamTenangSpec } from "./kolam-tenang/spec";
 import KolamTenangThumbnail from "./kolam-tenang/Thumbnail";
+import MisiSiJaring from "./misi-si-jaring/Component";
+import { misiSiJaringSpec } from "./misi-si-jaring/spec";
+import MisiSiJaringThumbnail from "./misi-si-jaring/Thumbnail";
 import TiupLilin from "./tiup-lilin/Component";
 import { tiupLilinSpec } from "./tiup-lilin/spec";
 import TiupLilinThumbnail from "./tiup-lilin/Thumbnail";
@@ -44,6 +47,7 @@ const definitions: TemplateDefinition[] = [
   { ...janjiTahunBaruSpec, Component: JanjiTahunBaru, Thumbnail: JanjiTahunBaruThumbnail },
   { ...benangRestuSpec, Component: BenangRestu, Thumbnail: BenangRestuThumbnail },
   { ...kebunBungaSpec, Component: KebunBunga, Thumbnail: KebunBungaThumbnail },
+  { ...misiSiJaringSpec, Component: MisiSiJaring, Thumbnail: MisiSiJaringThumbnail },
 ];
 
 export const templateRegistry: ReadonlyMap<string, TemplateDefinition> = new Map(definitions.map((d) => [d.key, d]));

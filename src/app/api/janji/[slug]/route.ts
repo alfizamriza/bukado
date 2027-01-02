@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import sharp, { type OutputInfo } from "sharp";
-import { JANJI_BUCKET, JANJI_TEMPLATE_KEY, MAX_JANJI_PER_KIND, MAX_SIGNATURE_BYTES, MAX_WISH_CHARS } from "@/lib/janji/server";
+import { acceptedKinds, JANJI_BUCKET, MAX_JANJI_PER_KIND, MAX_SIGNATURE_BYTES, MAX_WISH_CHARS } from "@/lib/janji/server";
 import { projectAccess } from "@/lib/projects/access";
 import { hitRateLimit } from "@/lib/rate-limit";
 import { validateSlug } from "@/lib/slug";
@@ -14,7 +14,7 @@ const RATE_WINDOW_MS = 60_000;
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 
 /**
- * Kiriman PENERIMA kado Janji Tahun Baru (tanpa login): tanda tangan (PNG) atau harapan 2027 (teks).
+ * Kiriman PENERIMA kado Janji Tahun Baru atau undangan Misi Si Jaring (tanpa login): tanda tangan (PNG) atau harapan 2027 (teks, hanya Janji).
  * Urutan: asal request → batas laju IP → kado ada, template benar, sudah publish, masa aktif
  * berjalan → batas laju kado → jenis kiriman → kuota per jenis → isi (gambar di-decode sharp
  * dan ditulis ulang ke PNG tanpa metadata; teks dipangkas & dibatasi) → bucket privat / tabel.
@@ -39,7 +39,8 @@ export async function POST(request: Request, ctx: { params: Promise<{ slug: stri
   if (!p) return json({ error: "Kado tidak ditemukan." }, 404);
 
   const { data: t } = await db.from("templates").select("component_key").eq("id", p.template_id).maybeSingle();
-  if (t?.component_key !== JANJI_TEMPLATE_KEY) return json({ error: "Kado tidak ditemukan." }, 404);
+  const kinds = acceptedKinds(t?.component_key);
+  if (!kinds.length) return json({ error: "Kado tidak ditemukan." }, 404);
 
   const access = projectAccess(p);
   if (!p.published_data || (access.state !== "active" && access.state !== "lifetime")) {
@@ -58,7 +59,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ slug: stri
     return json({ error: "Data kiriman tidak valid." }, 400);
   }
   const kind = form.get("kind");
-  if (kind !== "signature" && kind !== "wish") return json({ error: "Jenis kiriman tidak dikenal." }, 400);
+  if ((kind !== "signature" && kind !== "wish") || !kinds.includes(kind)) return json({ error: "Jenis kiriman tidak dikenal." }, 400);
 
   const { count } = await db.from("janji_responses").select("id", { count: "exact", head: true }).eq("project_id", p.id).eq("kind", kind);
   if ((count ?? 0) >= MAX_JANJI_PER_KIND) return json({ error: "Kuota kiriman kado ini sudah penuh." }, 429);
